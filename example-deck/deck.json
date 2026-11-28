@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "title": "Folio 介绍",
+  "description": "一页 HTML，一次翻页 —— Folio 是什么，以及它如何工作。",
+  "sections": [
+    {
+      "id": "intro",
+      "title": "开篇"
+    },
+    {
+      "id": "product",
+      "title": "产品"
+    },
+    {
+      "id": "tech",
+      "title": "技术"
+    }
+  ],
+  "pages": [
+    {
+      "id": "p1",
+      "file": "pages/01-cover.html",
+      "title": "封面",
+      "section": "intro"
+    },
+    {
+      "id": "p2",
+      "file": "pages/02-problem.html",
+      "title": "问题",
+      "section": "intro"
+    },
+    {
+      "id": "543e183144d3482ba9ea5190deee3b45",
+      "file": "pages/10-page.html",
+      "title": "编辑器",
+      "section": "tech"
+    },
+    {
+      "id": "dd3681328d36455e8ccf7e1c8995405a",
+      "file": "pages/09-rl.html",
+      "title": "RL学习",
+      "section": "tech"
+    },
+    {
+      "id": "p3",
+      "file": "pages/03-idea.html",
+      "title": "一页一个文件",
+      "section": "intro"
+    },
+    {
+      "id": "p4",
+      "file": "pages/04-modes.html",
+      "title": "四种模式",
+      "section": "product"
+    },
+    {
+      "id": "p5",
+      "file": "pages/05-editor.html",
+      "title": "内置编辑器",
+      "section": "product"
+    },
+    {
+      "id": "p6",
+      "file": "pages/06-shortcuts.html",
+      "title": "快捷键",
+      "section": "product"
+    },
+    {
+      "id": "p7",
+      "file": "pages/07-arch.html",
+      "title": "工作原理",
+      "section": "tech"
+    },
+    {
+      "id": "p8",
+      "file": "pages/08-end.html",
+      "title": "开始使用",
+      "section": "tech"
+    }
+  ]
+}

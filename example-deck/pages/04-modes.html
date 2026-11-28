@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>四种模式</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(900px 520px at 12% -12%,#1b2334 0%,transparent 60%),radial-gradient(760px 520px at 92% 108%,#17202e 0%,transparent 62%),#0d0f14;color:#e9ecf3;font-family:"Segoe UI Variable","Segoe UI","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;font-size:clamp(15px,1.35vw,20px);line-height:1.6}
+.slide{min-height:100%;padding:5.5vh 6vw 5vh;display:flex;flex-direction:column;justify-content:center;gap:1.1em}
+.kicker{display:flex;gap:.7em;align-items:center;font-size:.72em;letter-spacing:.24em;text-transform:uppercase;color:#7c97ff;font-weight:600}
+.kicker span{color:#5d6577;letter-spacing:.08em}
+h1{margin:0;font-size:clamp(2.1em,4.4vw,3.6em);line-height:1.12;font-weight:700;letter-spacing:-.01em}
+h1 em{font-style:normal;color:#7c97ff}
+.lead{margin:0;color:#a6aec1;font-size:1.06em;max-width:52ch}
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:1em;margin-top:.5em}
+.mode{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid rgba(124,147,255,.16);border-radius:14px;padding:1.05em 1.1em;display:flex;flex-direction:column;gap:.45em}
+.mode .key{font-family:ui-monospace,Consolas,monospace;font-size:.75em;color:#7c97ff;border:1px solid rgba(124,147,255,.4);border-radius:6px;padding:.2em .5em;align-self:flex-start;letter-spacing:.08em}
+.mode h3{margin:.15em 0 0;font-size:1.02em}
+.mode p{margin:0;color:#8d94a3;font-size:.86em;line-height:1.55}
+.mode .ghost{margin-top:auto;padding-top:.6em;color:#5d6577;font-size:.78em}
+.foot{margin-top:1.6em;color:#5d6577;font-size:.78em;display:flex;justify-content:space-between;gap:1em}
+@media (max-width:980px){.modes{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.modes{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<section class="slide">
+  <div class="kicker">02 · 产品 <span>浏览方式</span></div>
+  <h1>同一份文件，<em>四种打开方式</em></h1>
+  <p class="lead">阅读、备课、排版、登台 —— 按 B / C / G / F 随时切换，状态互不打扰。</p>
+  <div class="modes">
+    <div class="mode"><span class="key">B</span><h3>翻页</h3><p>一次一页。页内滚到底，继续滚就翻到下一页。</p><span class="ghost">像书 · 默认视图</span></div>
+    <div class="mode"><span class="key">C</span><h3>连续</h3><p>所有页面竖向排开，自由滚动，随时跳转任意一页。</p><span class="ghost">像文档 · 适合细读</span></div>
+    <div class="mode"><span class="key">G</span><h3>概览</h3><p>缩略图网格，一眼看清全局，点选直达。</p><span class="ghost">像灯片 · 适合排版</span></div>
+    <div class="mode"><span class="key">F</span><h3>演示</h3><p>全屏放映，控件自动隐藏，只留画面。</p><span class="ghost">像 Keynote · 适合登台</span></div>
+  </div>
+  <div class="foot"><span>Folio · 示例演示文稿</span><span>04 / 08</span></div>
+</section>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>工作原理</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(900px 520px at 12% -12%,#1b2334 0%,transparent 60%),radial-gradient(760px 520px at 92% 108%,#17202e 0%,transparent 62%),#0d0f14;color:#e9ecf3;font-family:"Segoe UI Variable","Segoe UI","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;font-size:clamp(15px,1.35vw,20px);line-height:1.6}
+.slide{min-height:100%;padding:5.5vh 6vw 5vh;display:flex;flex-direction:column;justify-content:center;gap:1.1em}
+.kicker{display:flex;gap:.7em;align-items:center;font-size:.72em;letter-spacing:.24em;text-transform:uppercase;color:#7c97ff;font-weight:600}
+.kicker span{color:#5d6577;letter-spacing:.08em}
+h1{margin:0;font-size:clamp(2.1em,4.4vw,3.6em);line-height:1.12;font-weight:700;letter-spacing:-.01em}
+h1 em{font-style:normal;color:#7c97ff}
+.lead{margin:0;color:#a6aec1;font-size:1.04em;max-width:56ch}
+.flow{display:flex;align-items:stretch;gap:.7em;margin-top:.5em;flex-wrap:wrap}
+.node{flex:1 1 180px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid rgba(124,147,255,.16);border-radius:14px;padding:.95em 1.05em}
+.node .step{font-family:ui-monospace,Consolas,monospace;font-size:.72em;color:#7c97ff;letter-spacing:.1em}
+.node h3{margin:.3em 0 .3em;font-size:.98em}
+.node p{margin:0;color:#8d94a3;font-size:.84em;line-height:1.5}
+.arrow{align-self:center;color:#3d4453;font-size:1.2em}
+.foot{margin-top:1.6em;color:#5d6577;font-size:.78em;display:flex;justify-content:space-between;gap:1em}
+@media (max-width:860px){.arrow{display:none}}
+</style>
+</head>
+<body>
+<section class="slide">
+  <div class="kicker">03 · 技术 <span>原理</span></div>
+  <h1>本地服务 <em>+</em> 沙箱 iframe</h1>
+  <p class="lead">页面不走 WebView 的 asset 协议，而是由内置 HTTP 服务提供，顺路注入一条细小的事件桥。</p>
+  <div class="flow">
+    <div class="node"><div class="step">01</div><h3>磁盘</h3><p>deck.json 定义顺序，文件系统就是唯一数据源。</p></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="step">02</div><h3>tiny_http</h3><p>仅绑定 127.0.0.1 随机端口，路径带随机令牌，拒绝穿越。</p></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="step">03</div><h3>沙箱 iframe</h3><p>每页独立沙箱，样式互不污染，外链拦截后交系统打开。</p></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="step">04</div><h3>事件桥</h3><p>滚动指标经 postMessage 上报：滚到底继续滚，就翻页。</p></div>
+  </div>
+  <div class="foot"><span>Folio · 示例演示文稿</span><span>07 / 08</span></div>
+</section>
+</body>
+</html>

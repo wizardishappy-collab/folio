@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>一页一个文件</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(900px 520px at 12% -12%,#1b2334 0%,transparent 60%),radial-gradient(760px 520px at 92% 108%,#17202e 0%,transparent 62%),#0d0f14;color:#e9ecf3;font-family:"Segoe UI Variable","Segoe UI","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;font-size:clamp(15px,1.35vw,20px);line-height:1.6}
+.slide{min-height:100%;padding:5.5vh 6vw 5vh;display:flex;flex-direction:column;justify-content:center;gap:1.1em}
+.kicker{display:flex;gap:.7em;align-items:center;font-size:.72em;letter-spacing:.24em;text-transform:uppercase;color:#7c97ff;font-weight:600}
+.kicker span{color:#5d6577;letter-spacing:.08em}
+h1{margin:0;font-size:clamp(2.1em,4.4vw,3.6em);line-height:1.12;font-weight:700;letter-spacing:-.01em}
+h1 em{font-style:normal;color:#7c97ff}
+.two{display:grid;grid-template-columns:1.05fr .95fr;gap:2.4em;align-items:center;margin-top:.3em}
+ul.pts{margin:0;padding:0;list-style:none;display:grid;gap:.7em}
+ul.pts li{display:flex;gap:.65em;color:#b6bcc9;font-size:.98em}
+ul.pts li::before{content:"→";color:#7c97ff;flex:none}
+ul.pts b{color:#e9ecf3;font-weight:640}
+pre{margin:0;background:#10131a;border:1px solid rgba(124,147,255,.18);border-radius:14px;padding:1.1em 1.2em;overflow:auto;font-family:ui-monospace,Consolas,monospace;font-size:.85em;line-height:1.65;color:#c3c9d6}
+pre .k{color:#7c97ff}
+pre .s{color:#5ecb9a}
+pre .c{color:#5d6577}
+.foot{margin-top:1.6em;color:#5d6577;font-size:.78em;display:flex;justify-content:space-between;gap:1em}
+@media (max-width:860px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<section class="slide">
+  <div class="kicker">01 · 开篇 <span>理念</span></div>
+  <h1>一页，<em>一个文件。</em></h1>
+  <div class="two">
+    <ul class="pts">
+      <li><span><b>目录即顺序。</b>一份 deck.json 列出页面顺序，改动它就是改动放映顺序。</span></li>
+      <li><span><b>格式零约束。</b>页面想写多长写多长，CSS、SVG、iframe、视频随便用。</span></li>
+      <li><span><b>工具无关。</b>用你喜欢的生成器产出 HTML，Folio 只负责“翻”。</span></li>
+      <li><span><b>随手可改。</b>内置编辑器保存即生效，磁盘上也永远是原文件。</span></li>
+    </ul>
+<pre><span class="c">my-deck/</span>
+├─ <span class="k">deck.json</span>      <span class="c"># 顺序 · 标题 · 分组</span>
+└─ <span class="k">pages/</span>
+   ├─ <span class="s">01-cover.html</span>
+   ├─ <span class="s">02-idea.html</span>
+   └─ <span class="s">03-….html</span></pre>
+  </div>
+  <div class="foot"><span>Folio · 示例演示文稿</span><span>03 / 08</span></div>
+</section>
+</body>
+</html>

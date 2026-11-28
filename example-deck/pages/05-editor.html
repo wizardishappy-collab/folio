@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>内置编辑器</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(900px 520px at 12% -12%,#1b2334 0%,transparent 60%),radial-gradient(760px 520px at 92% 108%,#17202e 0%,transparent 62%),#0d0f14;color:#e9ecf3;font-family:"Segoe UI Variable","Segoe UI","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;font-size:clamp(15px,1.35vw,20px);line-height:1.6}
+.slide{min-height:100%;padding:5.5vh 6vw 5vh;display:flex;flex-direction:column;justify-content:center;gap:1.1em}
+.kicker{display:flex;gap:.7em;align-items:center;font-size:.72em;letter-spacing:.24em;text-transform:uppercase;color:#7c97ff;font-weight:600}
+.kicker span{color:#5d6577;letter-spacing:.08em}
+h1{margin:0;font-size:clamp(2.1em,4.4vw,3.6em);line-height:1.12;font-weight:700;letter-spacing:-.01em}
+h1 em{font-style:normal;color:#7c97ff}
+.two{display:grid;grid-template-columns:1fr 1.05fr;gap:2.4em;align-items:center;margin-top:.3em}
+ul.pts{margin:0;padding:0;list-style:none;display:grid;gap:.7em}
+ul.pts li{display:flex;gap:.65em;color:#b6bcc9;font-size:.98em}
+ul.pts li::before{content:"→";color:#7c97ff;flex:none}
+ul.pts b{color:#e9ecf3;font-weight:640}
+.editor{background:#10131a;border:1px solid rgba(124,147,255,.18);border-radius:14px;overflow:hidden;font-family:ui-monospace,Consolas,monospace;font-size:.82em;line-height:1.6}
+.editor .bar{display:flex;align-items:center;gap:.5em;padding:.6em .9em;border-bottom:1px solid rgba(255,255,255,.08);color:#5d6577;font-size:.9em}
+.editor .bar i{width:.6em;height:.6em;border-radius:50%;background:#2a2f3a;display:inline-block}
+.editor .bar .name{margin-left:.4em;color:#8d94a3}
+.editor pre{margin:0;padding:1em 1.1em;overflow:auto;color:#c3c9d6}
+.editor .tag{color:#7c97ff}
+.editor .attr{color:#e6b663}
+.editor .str{color:#5ecb9a}
+.foot{margin-top:1.6em;color:#5d6577;font-size:.78em;display:flex;justify-content:space-between;gap:1em}
+@media (max-width:860px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<section class="slide">
+  <div class="kicker">02 · 产品 <span>编辑</span></div>
+  <h1>改页面，<em>不用离开</em></h1>
+  <div class="two">
+    <ul class="pts">
+      <li><span><b>CodeMirror 6</b> —— HTML 语法高亮、自动缩进、多光标。</span></li>
+      <li><span><b>Ctrl + S</b> 立即保存，<b>1 秒无操作</b>也会自动保存。</span></li>
+      <li><span><b>保存即刷新</b>：正在看的这一页原地更新，滚动位置不丢。</span></li>
+      <li><span><b>监听磁盘</b>：用外部编辑器改文件，Folio 同步刷新。</span></li>
+      <li><span><b>随时新建 / 删除</b>页面，顺序拖拽即可调整。</span></li>
+    </ul>
+    <div class="editor">
+      <div class="bar"><i></i><i></i><i></i><span class="name">pages/05-editor.html</span></div>
+<pre><span class="tag">&lt;section</span> <span class="attr">class</span>=<span class="str">"slide"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;h1&gt;</span>改完 <span class="tag">&lt;em&gt;</span>立刻看到<span class="tag">&lt;/em&gt;&lt;/h1&gt;</span>
+  <span class="tag">&lt;p</span> <span class="attr">class</span>=<span class="str">"lead"</span><span class="tag">&gt;</span>Ctrl + S 保存。…<span class="tag">&lt;/p&gt;</span>
+<span class="tag">&lt;/section&gt;</span></pre>
+    </div>
+  </div>
+  <div class="foot"><span>Folio · 示例演示文稿</span><span>05 / 08</span></div>
+</section>
+</body>
+</html>

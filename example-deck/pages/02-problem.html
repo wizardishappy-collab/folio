@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>问题</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(900px 520px at 12% -12%,#1b2334 0%,transparent 60%),radial-gradient(760px 520px at 92% 108%,#17202e 0%,transparent 62%),#0d0f14;color:#e9ecf3;font-family:"Segoe UI Variable","Segoe UI","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;font-size:clamp(15px,1.35vw,20px);line-height:1.6}
+.slide{min-height:100%;padding:5.5vh 6vw 5vh;display:flex;flex-direction:column;justify-content:center;gap:1.1em}
+.kicker{display:flex;gap:.7em;align-items:center;font-size:.72em;letter-spacing:.24em;text-transform:uppercase;color:#7c97ff;font-weight:600}
+.kicker span{color:#5d6577;letter-spacing:.08em}
+h1{margin:0;font-size:clamp(2.1em,4.4vw,3.6em);line-height:1.12;font-weight:700;letter-spacing:-.01em}
+h1 em{font-style:normal;color:#7c97ff}
+.lead{margin:0;color:#a6aec1;font-size:1.06em;max-width:46ch}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1em;margin-top:.5em}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid rgba(124,147,255,.16);border-radius:14px;padding:1.05em 1.15em}
+.card h3{margin:0 0 .35em;font-size:1em}
+.card p{margin:0;color:#8d94a3;font-size:.88em;line-height:1.55}
+.num{font-family:ui-monospace,Consolas,monospace;color:#7c97ff;font-size:.8em;letter-spacing:.06em}
+.foot{margin-top:1.6em;color:#5d6577;font-size:.78em;display:flex;justify-content:space-between;gap:1em}
+@media (max-width:860px){.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<section class="slide">
+  <div class="kicker">01 · 开篇 <span>问题</span></div>
+  <h1>一堆 HTML 文件，<em>怎么翻起来？</em></h1>
+  <p class="lead">用浏览器要来回点链接，导出 PDF 又丢了交互，投屏时滚动和翻页混成一团。</p>
+  <div class="cards">
+    <div class="card"><div class="num">01</div><h3>散落</h3><p>页面躺在文件夹里，没有顺序，也没有“上一页 / 下一页”。</p></div>
+    <div class="card"><div class="num">02</div><h3>失真</h3><p>做成 PDF 或截图，交互、动画、内嵌内容全部失效。</p></div>
+    <div class="card"><div class="num">03</div><h3>难控</h3><p>演示时想翻页却在滚动，想滚动又翻过了页。</p></div>
+  </div>
+  <div class="foot"><span>Folio · 示例演示文稿</span><span>02 / 08</span></div>
+</section>
+</body>
+</html>

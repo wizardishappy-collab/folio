@@ -1,0 +1,92 @@
+:root {
+  color-scheme: dark;
+
+  /* palette — dark (default) */
+  --bg-app: #0c0d10;
+  --bg-elev: #121317;
+  --bg-panel: #15171c;
+  --bg-raise: #1b1e24;
+  --bg-hover: rgba(255, 255, 255, 0.045);
+  --bg-active: rgba(255, 255, 255, 0.075);
+  --stage-bg:
+    radial-gradient(120% 140% at 50% -20%, #1b1f27 0%, #0e1013 55%, #0b0c0f 100%);
+  --paper-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.4), 0 18px 48px -18px rgba(0, 0, 0, 0.75);
+
+  --border: rgba(255, 255, 255, 0.075);
+  --border-strong: rgba(255, 255, 255, 0.13);
+  --hairline: rgba(255, 255, 255, 0.055);
+
+  --text: #e9eaee;
+  --text-2: #a5a9b4;
+  --text-3: #6f747f;
+  --text-invert: #101114;
+
+  --accent: #7c93ff;
+  --accent-soft: rgba(124, 147, 255, 0.16);
+  --accent-text: #0c0f1e;
+  --good: #5ecb9a;
+  --warn: #e6b663;
+  --bad: #f0766f;
+
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius: 11px;
+  --radius-lg: 16px;
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-2: 0 12px 34px -12px rgba(0, 0, 0, 0.7);
+  --shadow-pop: 0 24px 60px -18px rgba(0, 0, 0, 0.8);
+
+  --font-sans:
+    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono:
+    "JetBrains Mono", "SF Mono", "Cascadia Code", Consolas, "Liberation Mono",
+    monospace;
+
+  --ease: cubic-bezier(0.22, 0.68, 0.36, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur: 220ms;
+  --dur-fast: 140ms;
+
+  --titlebar-h: 44px;
+  --statusbar-h: 30px;
+  --sidebar-w: 264px;
+  --editor-w: 46%;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-app: #eceef2;
+  --bg-elev: #f6f7f9;
+  --bg-panel: #ffffff;
+  --bg-raise: #f1f2f5;
+  --bg-hover: rgba(16, 20, 32, 0.045);
+  --bg-active: rgba(16, 20, 32, 0.075);
+  --stage-bg:
+    radial-gradient(120% 140% at 50% -20%, #f4f5f8 0%, #e9ebef 55%, #e4e6eb 100%);
+  --paper-shadow:
+    0 1px 2px rgba(16, 20, 32, 0.08), 0 18px 44px -20px rgba(16, 20, 32, 0.28);
+
+  --border: rgba(16, 20, 32, 0.1);
+  --border-strong: rgba(16, 20, 32, 0.16);
+  --hairline: rgba(16, 20, 32, 0.07);
+
+  --text: #17191f;
+  --text-2: #575c68;
+  --text-3: #8a8f9b;
+  --text-invert: #f7f8fa;
+
+  --accent: #4b63e0;
+  --accent-soft: rgba(75, 99, 224, 0.12);
+  --accent-text: #ffffff;
+  --good: #1f9d6b;
+  --warn: #b8801f;
+  --bad: #d4544c;
+
+  --shadow-1: 0 1px 2px rgba(16, 20, 32, 0.08);
+  --shadow-2: 0 12px 34px -14px rgba(16, 20, 32, 0.24);
+  --shadow-pop: 0 24px 60px -20px rgba(16, 20, 32, 0.3);
+}

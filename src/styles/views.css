@@ -1,0 +1,308 @@
+/* ============================================================
+   Folio — views: stage / continuous / grid
+   ============================================================ */
+
+/* ---------- flip stage ---------- */
+
+.stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: clamp(14px, 2vw, 26px);
+  overflow: hidden;
+}
+
+.stage__pages {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.frame {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--paper-shadow);
+  contain: paint;
+}
+
+.frame--preload {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.frame__iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #ffffff;
+}
+
+.frame__skel {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(
+    100deg,
+    #f3f4f6 40%,
+    #e9ebef 50%,
+    #f3f4f6 60%
+  );
+  background-size: 220% 100%;
+  animation: skel 1.15s linear infinite;
+  z-index: 2;
+  color: #9aa0aa;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+@keyframes skel {
+  from {
+    background-position: 130% 0;
+  }
+  to {
+    background-position: -30% 0;
+  }
+}
+
+.frame--in-next {
+  animation: in-next 340ms var(--ease-out) both;
+}
+
+.frame--in-prev {
+  animation: in-prev 340ms var(--ease-out) both;
+}
+
+.frame--out-next {
+  animation: out-next 300ms var(--ease) both;
+}
+
+.frame--out-prev {
+  animation: out-prev 300ms var(--ease) both;
+}
+
+@keyframes in-next {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0) scale(0.994);
+  }
+}
+
+@keyframes in-prev {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -26px, 0) scale(0.994);
+  }
+}
+
+@keyframes out-next {
+  to {
+    opacity: 0;
+    transform: translate3d(0, -18px, 0);
+  }
+}
+
+@keyframes out-prev {
+  to {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+}
+
+.stage.is-pinned {
+  padding: 0;
+}
+
+.stage.is-pinned .frame {
+  border-radius: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+/* ---------- continuous ---------- */
+
+.cview {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-padding: 40px;
+}
+
+.cview__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 22px 16px 60px;
+}
+
+.cpage {
+  position: relative;
+  width: min(1240px, 100%);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--paper-shadow);
+  transition: box-shadow var(--dur) var(--ease), outline-color var(--dur) var(--ease);
+  outline: 1.5px solid transparent;
+  outline-offset: 3px;
+}
+
+.cpage.is-active {
+  outline-color: color-mix(in srgb, var(--accent) 75%, transparent);
+}
+
+.cpage__fallback {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: #b6bac2;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: linear-gradient(180deg, #f5f6f8, #eceef2);
+}
+
+.cpage .frame {
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.cpage iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #fff;
+}
+
+/* ---------- grid overview ---------- */
+
+.gridview {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 26px clamp(18px, 3vw, 40px) 60px;
+}
+
+.gridview__head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.gridview__head h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 620;
+}
+
+.gridview__head span {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
+  gap: 22px 20px;
+}
+
+.gcell {
+  position: relative;
+  display: block;
+  text-align: left;
+  border-radius: 12px;
+  padding: 7px;
+  transition: background var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+
+.gcell:hover {
+  background: var(--bg-hover);
+  transform: translateY(-2px);
+}
+
+.gcell.is-current .gthumb {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.gthumb {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: 9px;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-1);
+}
+
+.gthumb iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1600px;
+  height: 1000px;
+  border: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+  background: #fff;
+}
+
+.gthumb__skel {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, #f2f3f5 40%, #e8eaee 50%, #f2f3f5 60%);
+  background-size: 220% 100%;
+  animation: skel 1.15s linear infinite;
+}
+
+.gmeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 3px 2px;
+}
+
+.gmeta__num {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-3);
+}
+
+.gcell.is-current .gmeta__num {
+  color: var(--accent);
+}
+
+.gmeta__title {
+  font-size: 12.5px;
+  color: var(--text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gcell:hover .gmeta__title {
+  color: var(--text);
+}
+
+.empty-note {
+  display: grid;
+  place-items: center;
+  height: 60vh;
+  color: var(--text-3);
+  font-size: 13.5px;
+  text-align: center;
+}
