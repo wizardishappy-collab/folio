@@ -1,5 +1,7 @@
+mod agent;
 mod commands;
 mod deck;
+mod mcp;
 mod server;
 mod watch;
 
@@ -8,17 +10,19 @@ use tauri::Manager;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let app = tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let server = server::DeckServer::start(PathBuf::new())
                 .map_err(std::io::Error::other)?;
             app.manage(commands::AppState::new(server));
+            app.manage(agent::OcState::default());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
             commands::server_info,
+            commands::print_view_url,
             commands::open_deck,
             commands::close_deck,
             commands::reload_deck,
@@ -29,8 +33,22 @@ pub fn run() {
             commands::create_page,
             commands::delete_page,
             commands::replace_page,
-            commands::page_mtimes
+            commands::import_pages,
+            commands::inspect_paths,
+            commands::page_mtimes,
+            agent::agent_http,
+            agent::agent_opencode_start,
+            agent::agent_opencode_status,
+            agent::agent_opencode_stop
         ])
-        .run(tauri::generate_context!())
+        .build(tauri::generate_context!())
         .expect("error while running tauri application");
+
+    app.run(|handle, event| {
+        if let tauri::RunEvent::Exit = event
+            && let Some(oc) = handle.try_state::<agent::OcState>()
+        {
+            oc.stop();
+        }
+    });
 }

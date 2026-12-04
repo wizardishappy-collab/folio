@@ -5,14 +5,19 @@ import { EditorState } from "@codemirror/state";
 import { html } from "@codemirror/lang-html";
 import { oneDark } from "@codemirror/theme-one-dark";
 import { readPage } from "../lib/ipc";
+import { useI18n } from "../i18n";
 
 export interface EditorPanelProps {
   file: string | null;
   rev: number;
   theme: "dark" | "light";
+  notes: string | null;
   onSave: (content: string) => Promise<void>;
   onClose: () => void;
   onDirty: (d: boolean) => void;
+  onNotesSave: (notes: string) => Promise<void>;
+  /** Run an AI transform over the selected text; resolves to the replacement. */
+  onAiTransform: (instruction: string, text: string) => Promise<string>;
   registerSave?: (fn: () => Promise<void>) => void;
 }
 
@@ -45,7 +50,17 @@ const lightTheme = EditorView.theme(
   { dark: false },
 );
 
+interface SelInfo {
+  from: number;
+  to: number;
+  text: string;
+  cx: number;
+  top: number;
+  bottom: number;
+}
+
 export default function EditorPanel(p: EditorPanelProps) {
+  const { t, lang } = useI18n();
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const dirtyRef = useRef(false);
@@ -56,6 +71,65 @@ export default function EditorPanel(p: EditorPanelProps) {
   const [dirty, setDirty] = useState(false);
   const [stale, setStale] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [selInfo, setSelInfo] = useState<SelInfo | null>(null);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [notesDraft, setNotesDraft] = useState(p.notes ?? "");
+  const [notesDirty, setNotesDirty] = useState(false);
+  const notesTimer = useRef<number | null>(null);
+
+  const syncSel = (view: EditorView) => {
+    const sel = view.state.selection.main;
+    if (sel.empty) {
+      setSelInfo(null);
+      return;
+    }
+    const text = view.state.sliceDoc(sel.from, sel.to);
+    if (!text.trim()) {
+      setSelInfo(null);
+      return;
+    }
+    const a = view.coordsAtPos(sel.from);
+    const b = view.coordsAtPos(sel.to);
+    if (!a || !b) {
+      setSelInfo(null);
+      return;
+    }
+    setSelInfo({
+      from: sel.from,
+      to: sel.to,
+      text,
+      cx: (Math.min(a.left, b.left) + Math.max(a.right, b.right)) / 2,
+      top: Math.min(a.top, b.top),
+      bottom: Math.max(a.bottom, b.bottom),
+    });
+  };
+
+  // page changed → reset the notes draft
+  useEffect(() => {
+    setNotesDraft(p.notes ?? "");
+    setNotesDirty(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [p.file]);
+
+  // manifest reloaded with new notes while we are not editing
+  useEffect(() => {
+    if (!notesDirty) setNotesDraft(p.notes ?? "");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [p.notes]);
+
+  const scheduleNotesSave = (value: string) => {
+    if (notesTimer.current) window.clearTimeout(notesTimer.current);
+    notesTimer.current = window.setTimeout(() => {
+      void (async () => {
+        try {
+          await propsRef.current.onNotesSave(value);
+          setNotesDirty(false);
+        } catch {
+          /* keep draft; next edit retries */
+        }
+      })();
+    }, 700);
+  };
 
   const setDirtyState = (v: boolean) => {
     dirtyRef.current = v;
@@ -140,14 +214,18 @@ export default function EditorPanel(p: EditorPanelProps) {
               propsRef.current.onDirty(true);
               schedule();
             }
+            if (u.selectionSet || u.docChanged) syncSel(u.view);
           }),
           EditorView.lineWrapping,
         ],
       }),
     });
     viewRef.current = view;
+    const resync = () => syncSel(view);
+    view.scrollDOM.addEventListener("scroll", resync);
     if (propsRef.current.file) void load(propsRef.current.file, false);
     return () => {
+      view.scrollDOM.removeEventListener("scroll", resync);
       if (timerRef.current) window.clearTimeout(timerRef.current);
       view.destroy();
       viewRef.current = null;
@@ -170,6 +248,49 @@ export default function EditorPanel(p: EditorPanelProps) {
   useEffect(() => {
     propsRef.current.registerSave?.(() => flush(true));
   });
+
+  /* ---------- selection AI ---------- */
+  const runAi = async (kind: "polish" | "rewrite" | "translate") => {
+    const info = selInfo;
+    const view = viewRef.current;
+    if (!info || !view || aiBusy) return;
+    const instruction =
+      kind === "polish"
+        ? t("selPolishPrompt")
+        : kind === "rewrite"
+          ? t("selRewritePrompt")
+          : t("selTranslatePrompt", {
+              target: lang === "zh" ? "English" : "中文",
+            });
+    setAiBusy(true);
+    try {
+      const out = await propsRef.current.onAiTransform(
+        instruction,
+        info.text,
+      );
+      view.dispatch({
+        changes: { from: info.from, to: info.to, insert: out },
+        selection: { anchor: info.from, head: info.from + out.length },
+      });
+    } catch (e) {
+      setError(String(e));
+    } finally {
+      setAiBusy(false);
+    }
+  };
+
+  const selPos = selInfo
+    ? {
+        left: Math.min(
+          Math.max(selInfo.cx - 88, 8),
+          Math.max(8, window.innerWidth - 184),
+        ),
+        top:
+          selInfo.top - 44 >= 84
+            ? selInfo.top - 44
+            : selInfo.bottom + 10,
+      }
+    : null;
 
   // the file was rewritten (our save or an external editor)
   useEffect(() => {
@@ -204,13 +325,17 @@ export default function EditorPanel(p: EditorPanelProps) {
         }}
       />
       <div className="editor__head">
-        <span className="editor__dot" title="未保存" />
+        <span className="editor__dot" title={t("unsavedDot")} />
         <span className="editor__file">{p.file ?? "—"}</span>
         <div className="editor__actions">
           <button className="tbtn" onClick={() => void flush(true)}>
-            保存
+            {t("save")}
           </button>
-          <button className="ibtn" title="关闭编辑器" onClick={p.onClose}>
+          <button
+            className="ibtn"
+            title={t("closeEditor")}
+            onClick={p.onClose}
+          >
             <svg viewBox="0 0 24 24">
               <path d="M7 7l10 10M17 7L7 17" />
             </svg>
@@ -220,11 +345,54 @@ export default function EditorPanel(p: EditorPanelProps) {
       <div className="editor__body">
         <div className="cm-host" ref={hostRef} />
       </div>
+      {selPos && (aiBusy || selInfo) && (
+        <div
+          className={`editor__ai${aiBusy ? " is-busy" : ""}`}
+          style={{ left: selPos.left, top: selPos.top }}
+          onMouseDown={(e) => e.preventDefault()}
+        >
+          {aiBusy ? (
+            <span>{t("agentThinking")}</span>
+          ) : (
+            <>
+              <button onClick={() => void runAi("polish")}>
+                {t("selPolish")}
+              </button>
+              <button onClick={() => void runAi("rewrite")}>
+                {t("selRewrite")}
+              </button>
+              <button onClick={() => void runAi("translate")}>
+                {t("selTranslate")}
+              </button>
+            </>
+          )}
+        </div>
+      )}
+      <div className="editor__notes">
+        <div className="editor__notes-head">
+          <span>{t("speakerNotes")}</span>
+          {notesDirty && <span className="editor__notes-dot" />}
+          <span className="editor__notes-hint">{t("notesHint")}</span>
+        </div>
+        <textarea
+          className="editor__notes-area"
+          value={notesDraft}
+          placeholder={t("notesPlaceholder")}
+          onChange={(e) => {
+            setNotesDraft(e.target.value);
+            setNotesDirty(true);
+            scheduleNotesSave(e.target.value);
+          }}
+        />
+      </div>
       {stale && (
         <div className="editor__note">
-          文件已在其他地方更改。
-          <button className="tbtn" onClick={() => p.file && void load(p.file, true)}>
-            载入磁盘版本
+          {t("staleMsg")}
+          <button
+            className="tbtn"
+            onClick={() => p.file && void load(p.file, true)}
+          >
+            {t("loadDisk")}
           </button>
         </div>
       )}

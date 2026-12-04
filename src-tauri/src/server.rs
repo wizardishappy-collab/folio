@@ -1,12 +1,13 @@
-use crate::deck::is_safe_relative;
+use crate::deck::{self, is_safe_relative};
 use std::fs;
 use std::io;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, RwLock};
 use std::thread;
 use tiny_http::{Header, Method, Request, Response, Server};
 
 const BRIDGE: &str = include_str!("bridge.js");
+pub const PRINT_ROUTE: &str = "/__folio/print";
 
 #[derive(Clone)]
 struct Shared {
@@ -57,6 +58,11 @@ impl DeckServer {
         )
     }
 
+    /// URL of the print/PDF view (opens in the system browser).
+    pub fn print_url(&self) -> String {
+        format!("http://127.0.0.1:{}{PRINT_ROUTE}", self.port)
+    }
+
     pub fn set_root(&self, root: PathBuf) {
         if let Ok(mut g) = self.shared.root.write() {
             *g = root;
@@ -72,6 +78,27 @@ fn handle(req: Request, shared: Shared) {
         None => raw_url.clone(),
     };
 
+    // Print/PDF view lives outside the token namespace so it can be opened
+    // directly in the system browser.
+    if path_part == PRINT_ROUTE {
+        let root = shared.root.read().map(|g| g.clone()).unwrap_or_default();
+        if root.as_os_str().is_empty() {
+            let _ = req.respond(text(404, "no deck open"));
+            return;
+        }
+        match build_print_page(&root, &shared.token) {
+            Ok(html) => {
+                let mut resp = Response::from_string(html);
+                add_headers(&mut resp, "text/html");
+                let _ = req.respond(resp);
+            }
+            Err(_) => {
+                let _ = req.respond(text(500, "print view failed"));
+            }
+        }
+        return;
+    }
+
     let prefix = format!("/d/{}", shared.token);
     let Some(rest) = path_part.strip_prefix(&prefix).and_then(|r| r.strip_prefix('/'))
     else {
@@ -82,6 +109,13 @@ fn handle(req: Request, shared: Shared) {
     let rel = percent_decode(rest);
     if !is_safe_relative(&rel) {
         let _ = req.respond(text(400, "bad path"));
+        return;
+    }
+
+    // MCP endpoint: JSON-RPC for external agents (same token namespace).
+    if rel == "mcp" {
+        let root = shared.root.read().map(|g| g.clone()).unwrap_or_default();
+        crate::mcp::handle(req, &method, &root);
         return;
     }
 
@@ -143,6 +177,83 @@ fn text(status: u16, msg: &str) -> Response<io::Cursor<Vec<u8>>> {
 
 fn header(name: &str, value: impl Into<String>) -> Header {
     Header::from_bytes(name.as_bytes(), value.into().as_bytes()).unwrap()
+}
+
+/// Percent-encode a deck-relative path for use inside a URL (keeps `/`).
+pub fn encode_path(rel: &str) -> String {
+    let mut out = String::with_capacity(rel.len());
+    for b in rel.bytes() {
+        match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' | b'/' => {
+                out.push(b as char)
+            }
+            _ => out.push_str(&format!("%{b:02X}")),
+        }
+    }
+    out
+}
+
+fn escape_html(s: &str) -> String {
+    s.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+}
+
+/// One fixed 16:9 sheet per page; open in the browser and print / save as PDF.
+fn build_print_page(root: &Path, token: &str) -> io::Result<String> {
+    let (manifest, _) = deck::load_manifest(root)?;
+    let mut sheets = String::new();
+    for p in &manifest.pages {
+        let src = format!("/d/{token}/{}", encode_path(&p.file));
+        sheets.push_str(&format!(
+            "    <div class=\"sheet\"><iframe src=\"{src}\" loading=\"eager\" title=\"{title}\"></iframe></div>\n",
+            title = escape_html(&p.title),
+        ));
+    }
+    if manifest.pages.is_empty() {
+        sheets.push_str("    <p class=\"empty\">没有可打印的页面 / Nothing to print</p>\n");
+    }
+    let title = escape_html(&manifest.title.display());
+    Ok(format!(
+        r##"<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Folio · {title}</title>
+<style>
+  :root {{ color-scheme: light; }}
+  * {{ box-sizing: border-box; }}
+  body {{ margin: 0; background: #e8e6e1; color: #24262b;
+         font: 14px/1.5 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; }}
+  .bar {{ position: sticky; top: 0; z-index: 10; display: flex; gap: 14px; align-items: center;
+          padding: 10px 16px; background: #fff; border-bottom: 1px solid rgba(0,0,0,.08); }}
+  .bar button {{ font: inherit; padding: 7px 18px; border: 0; border-radius: 8px;
+                 background: #2f6fed; color: #fff; cursor: pointer; }}
+  .bar .hint {{ color: #6b7280; font-size: 12px; }}
+  .sheet {{ position: relative; width: 13.333in; height: 7.5in; margin: 20px auto;
+            background: #fff; box-shadow: 0 2px 14px rgba(0,0,0,.15);
+            overflow: hidden; page-break-after: always; break-after: page; }}
+  .sheet:last-of-type {{ page-break-after: auto; break-after: auto; }}
+  .sheet iframe {{ position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }}
+  .empty {{ text-align: center; padding: 60px 0; color: #6b7280; }}
+  @page {{ size: 13.333in 7.5in; margin: 0; }}
+  @media print {{
+    body {{ background: #fff; }}
+    .bar {{ display: none; }}
+    .sheet {{ margin: 0; box-shadow: none; }}
+  }}
+</style>
+</head>
+<body>
+  <div class="bar">
+    <button onclick="window.print()">打印 / 保存为 PDF</button>
+    <span class="hint">Print · 在对话框中选择「另存为 PDF」/ choose “Save as PDF”</span>
+  </div>
+{sheets}</body>
+</html>
+"##
+    ))
 }
 
 /// Insert the bridge script as early as possible in the document.
@@ -248,6 +359,38 @@ mod tests {
         assert!(!is_safe_relative("C:\\windows\\system32"));
         assert!(is_safe_relative("pages/01-a.html"));
         assert!(is_safe_relative("中文 页面/01.html"));
+    }
+
+    #[test]
+    fn encodes_paths_for_urls() {
+        assert_eq!(encode_path("pages/a b.html"), "pages/a%20b.html");
+        assert_eq!(encode_path("pages/中文.html"), "pages/%E4%B8%AD%E6%96%87.html");
+        assert_eq!(encode_path("a/b-c_d.html"), "a/b-c_d.html");
+    }
+
+    #[test]
+    fn print_view_lists_pages() {
+        let dir = std::env::temp_dir().join(format!("folio-print-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(dir.join("pages")).unwrap();
+        std::fs::write(
+            dir.join("deck.json"),
+            r#"{"version":2,"title":"演示","description":"","sections":[],"pages":[{"id":"p1","file":"pages/a.html","title":"封面"}]}"#,
+        )
+        .unwrap();
+        std::fs::write(dir.join("pages/a.html"), "<html><body>A</body></html>").unwrap();
+
+        let server = DeckServer::start(dir.clone()).unwrap();
+        let body = simple_get(&server.print_url());
+        assert!(body.contains("class=\"sheet\""));
+        assert!(body.contains("pages/a.html"));
+        assert!(body.contains("window.print()"));
+        assert!(body.contains("演示"));
+
+        // no deck open → 404
+        let idle = DeckServer::start(PathBuf::new()).unwrap();
+        assert_eq!(simple_status(&idle.print_url()), 404);
+
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

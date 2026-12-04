@@ -23,8 +23,8 @@
   inset: 0;
   border-radius: var(--radius-lg);
   overflow: hidden;
-  background: #ffffff;
-  border: 1px solid var(--border-strong);
+  background: var(--paper);
+  border: 1px solid var(--paper-border);
   box-shadow: var(--paper-shadow);
   contain: paint;
 }
@@ -41,7 +41,7 @@
   height: 100%;
   border: 0;
   display: block;
-  background: #ffffff;
+  background: var(--paper);
 }
 
 .frame__skel {
@@ -149,8 +149,8 @@
   width: min(1240px, 100%);
   border-radius: var(--radius-lg);
   overflow: hidden;
-  background: #fff;
-  border: 1px solid var(--border-strong);
+  background: var(--paper);
+  border: 1px solid var(--paper-border);
   box-shadow: var(--paper-shadow);
   transition: box-shadow var(--dur) var(--ease), outline-color var(--dur) var(--ease);
   outline: 1.5px solid transparent;
@@ -184,7 +184,7 @@
   height: 100%;
   border: 0;
   display: block;
-  background: #fff;
+  background: var(--paper);
 }
 
 /* ---------- grid overview ---------- */
@@ -244,8 +244,8 @@
   aspect-ratio: 16 / 10;
   border-radius: 9px;
   overflow: hidden;
-  background: #fff;
-  border: 1px solid var(--border-strong);
+  background: var(--paper);
+  border: 1px solid var(--paper-border);
   box-shadow: var(--shadow-1);
 }
 
@@ -258,7 +258,7 @@
   border: 0;
   transform-origin: 0 0;
   pointer-events: none;
-  background: #fff;
+  background: var(--paper);
 }
 
 .gthumb__skel {

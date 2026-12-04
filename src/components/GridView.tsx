@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useI18n } from "../i18n";
 import type { Deck } from "../lib/types";
 
 export interface GridProps {
@@ -49,20 +50,21 @@ function Thumb({
 }
 
 export default function GridView(props: GridProps) {
+  const { t } = useI18n();
   const { deck, index, base, revs, onOpen } = props;
   const pages = deck.manifest.pages;
 
   return (
     <div className="gridview">
       <div className="gridview__head">
-        <h2>概览</h2>
-        <span>{pages.length} 页 · 点击进入翻页</span>
+        <h2>{t("modeGrid")}</h2>
+        <span>{t("gridSub", { n: pages.length })}</span>
       </div>
       {pages.length === 0 ? (
         <div className="empty-note">
-          这个演示文稿还没有页面。
+          {t("gridEmpty1")}
           <br />
-          点击目录面板上的 + 新建一页。
+          {t("gridEmpty2")}
         </div>
       ) : (
         <div className="grid">

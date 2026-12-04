@@ -26,6 +26,21 @@ export const deletePage = (file: string) =>
 export const replacePage = (source: string, file: string) =>
   invoke<string>("replace_page", { source, file });
 
+export const importPages = (sources: string[]) =>
+  invoke<[Manifest, number]>("import_pages", { sources });
+
+export interface PathInfo {
+  path: string;
+  isDir: boolean;
+  hasDeck: boolean;
+  isHtml: boolean;
+}
+
+export const inspectPaths = (paths: string[]) =>
+  invoke<PathInfo[]>("inspect_paths", { paths });
+
+export const printViewUrl = () => invoke<string>("print_view_url");
+
 export const findExampleDeck = () =>
   invoke<string | null>("find_example_deck");
 
@@ -37,3 +52,23 @@ export const revealItem = (path: string) =>
 
 export const openUrl = (url: string) =>
   import("@tauri-apps/plugin-opener").then((m) => m.openUrl(url));
+
+/* ---------- agent bridge ---------- */
+
+export interface AgentHttpResp {
+  status: number;
+  body: string;
+}
+
+export const agentHttp = (opts: {
+  url: string;
+  method: string;
+  headers?: [string, string][];
+  body?: string;
+  timeoutMs?: number;
+}) => invoke<AgentHttpResp>("agent_http", opts);
+
+/** Ensure a headless opencode server; returns its base URL. */
+export const opencodeStart = () => invoke<string>("agent_opencode_start");
+export const opencodeStatus = () => invoke<string | null>("agent_opencode_status");
+export const opencodeStop = () => invoke<void>("agent_opencode_stop");

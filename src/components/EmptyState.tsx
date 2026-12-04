@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n";
 import type { RecentItem } from "../lib/types";
 
 export interface EmptyStateProps {
@@ -8,29 +9,27 @@ export interface EmptyStateProps {
 }
 
 export default function EmptyState(p: EmptyStateProps) {
+  const { t } = useI18n();
   return (
     <div className="empty">
       <div className="empty__inner">
         <div className="empty__mark" />
-        <h1>把 HTML 变成演示文稿</h1>
-        <p>
-          每一页都是文件系统里的一个 HTML 文件 —— 没有格式限制，
-          想怎么排版就怎么排版。打开一个文件夹，或直接把文件夹拖进窗口。
-        </p>
+        <h1>{t("emptyTitle")}</h1>
+        <p>{t("emptyDesc")}</p>
         <div className="empty__actions">
           <button className="lbtn lbtn--primary" onClick={p.onOpenFolder}>
-            打开文件夹
+            {t("openFolderBtn")}
           </button>
           {p.example && (
             <button className="lbtn" onClick={() => p.onOpenPath(p.example!)}>
-              查看示例演示
+              {t("viewExample")}
             </button>
           )}
         </div>
 
         {p.recents.length > 0 && (
           <div className="recents">
-            <div className="recents__label">最近打开</div>
+            <div className="recents__label">{t("recentLabel")}</div>
             {p.recents.map((r) => (
               <button
                 key={r.path}

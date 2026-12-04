@@ -12,6 +12,7 @@ export interface PageFrameProps {
   onEdge?: (e: EdgePayload) => void;
   onLink?: (href: string) => void;
   onReady?: () => void;
+  onEsc?: () => void;
 }
 
 const SANDBOX =
@@ -75,6 +76,9 @@ export default function PageFrame(props: PageFrameProps) {
           break;
         case "link":
           p.onLink?.((d as { href?: string }).href ?? "");
+          break;
+        case "esc":
+          p.onEsc?.();
           break;
       }
     };

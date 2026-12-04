@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n";
 import type { Deck } from "../lib/types";
 
 export interface StatusBarProps {
@@ -6,10 +7,12 @@ export interface StatusBarProps {
   dirty: boolean;
   savedAt: number | null;
   watching: boolean;
+  pageNumbers: boolean;
   onGoto: (i: number) => void;
 }
 
 export default function StatusBar(p: StatusBarProps) {
+  const { lang, t } = useI18n();
   const pages = p.deck?.manifest.pages ?? [];
   const total = pages.length;
   const showDots = total > 0 && total <= 48;
@@ -22,12 +25,12 @@ export default function StatusBar(p: StatusBarProps) {
             {p.deck.root}
           </span>
         ) : (
-          <span>未打开演示文稿</span>
+          <span>{t("noDeck")}</span>
         )}
         {p.watching && p.deck && (
           <span className="pill">
             <span className="pill__led" />
-            实时同步
+            {t("liveSync")}
           </span>
         )}
       </div>
@@ -38,7 +41,7 @@ export default function StatusBar(p: StatusBarProps) {
             <button
               key={i}
               className="dots-btn"
-              title={`第 ${i + 1} 页`}
+              title={t("pageN", { n: i + 1 })}
               onClick={() => p.onGoto(i)}
             >
               <span className={`dot${i === p.index ? " is-on" : ""}`} />
@@ -56,15 +59,23 @@ export default function StatusBar(p: StatusBarProps) {
 
       <div className="statusbar__right">
         {p.dirty ? (
-          <span className="pill pill--warn">未保存</span>
+          <span className="pill pill--warn">{t("unsaved")}</span>
         ) : p.savedAt ? (
           <span className="mono">
-            已保存 {new Date(p.savedAt).toLocaleTimeString("zh-CN", { hour12: false })}
+            {t("savedAt", {
+              t: new Date(p.savedAt).toLocaleTimeString(
+                lang === "zh" ? "zh-CN" : "en-US",
+                { hour12: false },
+              ),
+            })}
           </span>
         ) : null}
-        {total > 0 && (
+        {total > 0 && p.pageNumbers && (
           <span className="mono">
-            {String(p.index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+            {t("pageNo", {
+              a: String(p.index + 1).padStart(2, "0"),
+              b: String(total).padStart(2, "0"),
+            })}
           </span>
         )}
       </div>

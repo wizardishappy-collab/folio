@@ -1,6 +1,8 @@
 export interface Section {
   id: string;
   title: string;
+  /** Parent section id; absent = top level. */
+  parent?: string;
 }
 
 export interface PageEntry {
@@ -8,12 +10,30 @@ export interface PageEntry {
   file: string;
   title: string;
   section?: string;
+  /** Speaker notes for the presenter drawer. */
+  notes?: string;
+}
+
+export interface DeckSettings {
+  showPageNumbers?: boolean;
+}
+
+/** Deck title: plain string, or bilingual object for multi-language UIs. */
+export type DeckTitle = string | { zh: string; en: string };
+
+/** Resolve a deck title for the UI language (falls back across languages). */
+export function deckTitle(title: DeckTitle, lang: "zh" | "en"): string {
+  if (typeof title === "string") return title;
+  const primary = lang === "en" ? title.en : title.zh;
+  const secondary = lang === "en" ? title.zh : title.en;
+  return primary.trim() ? primary : secondary;
 }
 
 export interface Manifest {
   version: number;
-  title: string;
+  title: DeckTitle;
   description: string;
+  settings?: DeckSettings;
   sections: Section[];
   pages: PageEntry[];
 }
@@ -58,3 +78,8 @@ export interface ScrollPos {
   x: number;
   y: number;
 }
+
+/** Where a drag (page row or OS files) would insert in the sidebar TOC. */
+export type InsertTarget =
+  | { kind: "section"; key: string; sid: string | null; pos: number }
+  | { kind: "page"; i: number; below: boolean };

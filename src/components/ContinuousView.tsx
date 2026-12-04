@@ -11,13 +11,14 @@ export interface ContinuousProps {
   scrollMem: MutableRefObject<Map<string, ScrollPos>>;
   onIndex: (i: number) => void;
   onLink: (href: string) => void;
+  onEsc?: () => void;
 }
 
 const DEFAULT_H = 720;
 const MARGIN = 4;
 
 export default function ContinuousView(props: ContinuousProps) {
-  const { deck, index, base, revs, scrollMem, onIndex, onLink } = props;
+  const { deck, index, base, revs, scrollMem, onIndex, onLink, onEsc } = props;
   const pages = deck.manifest.pages;
   const scrollRef = useRef<HTMLDivElement>(null);
   const [heights, setHeights] = useState<Record<string, number>>({});
@@ -94,6 +95,7 @@ export default function ContinuousView(props: ContinuousProps) {
                   scrollMem={scrollMem}
                   onEdge={handleEdge}
                   onLink={onLink}
+                  onEsc={onEsc}
                   onMetrics={(m) => {
                     setHeights((prev) =>
                       prev[p.id] === m.h

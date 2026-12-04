@@ -10,6 +10,8 @@
   --bg-active: rgba(255, 255, 255, 0.075);
   --stage-bg:
     radial-gradient(120% 140% at 50% -20%, #1b1f27 0%, #0e1013 55%, #0b0c0f 100%);
+  --paper: #17191d;
+  --paper-border: rgba(255, 255, 255, 0.07);
   --paper-shadow:
     0 1px 2px rgba(0, 0, 0, 0.4), 0 18px 48px -18px rgba(0, 0, 0, 0.75);
 
@@ -67,6 +69,8 @@
   --bg-active: rgba(16, 20, 32, 0.075);
   --stage-bg:
     radial-gradient(120% 140% at 50% -20%, #f4f5f8 0%, #e9ebef 55%, #e4e6eb 100%);
+  --paper: #f2f0ec;
+  --paper-border: rgba(0, 0, 0, 0.09);
   --paper-shadow:
     0 1px 2px rgba(16, 20, 32, 0.08), 0 18px 44px -20px rgba(16, 20, 32, 0.28);
 

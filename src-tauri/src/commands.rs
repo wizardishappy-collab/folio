@@ -67,6 +67,12 @@ pub fn server_info(state: State<'_, AppState>) -> ServerInfo {
     }
 }
 
+/// URL of the print/PDF view (opened in the system browser).
+#[tauri::command]
+pub fn print_view_url(state: State<'_, AppState>) -> String {
+    state.server.print_url()
+}
+
 #[tauri::command]
 pub fn open_deck(
     app: AppHandle,
@@ -214,14 +220,7 @@ pub fn create_page(
     };
     fs::create_dir_all(&dir).map_err(|e| format!("创建目录失败: {e}"))?;
 
-    let slug = deck::slugify(&title);
-    let n = next_number(&dir);
-    let mut abs = dir.join(format!("{n:02}-{slug}.html"));
-    let mut k = 1u32;
-    while abs.exists() {
-        abs = dir.join(format!("{n:02}-{slug}-{}.html", k));
-        k += 1;
-    }
+    let abs = deck::unique_page_path(&dir, &title);
 
     let rel = deck::relativize(&root, &abs).ok_or("路径计算失败")?;
     let body = deck::render_template(&template, &title);
@@ -233,6 +232,7 @@ pub fn create_page(
         file: rel.clone(),
         title,
         section: manifest.sections.last().map(|s| s.id.clone()),
+        notes: None,
     };
     if after >= 0 && (after as usize) <= manifest.pages.len() {
         manifest.pages.insert(after as usize, entry);
@@ -303,16 +303,49 @@ pub fn page_mtimes(state: State<'_, AppState>) -> Result<HashMap<String, u64>, S
     Ok(out)
 }
 
-fn next_number(dir: &Path) -> u64 {
-    let mut max = 0u64;
-    if let Ok(rd) = fs::read_dir(dir) {
-        for e in rd.flatten() {
-            let name = e.file_name().to_string_lossy().to_string();
-            let digits: String = name.chars().take_while(|c| c.is_ascii_digit()).collect();
-            if let Ok(n) = digits.parse::<u64>() {
-                max = max.max(n);
+/// Import dragged files/folders (html pages + companion assets + folder
+/// hierarchies) into the current deck. Returns `(manifest, pagesAdded)`.
+#[tauri::command]
+pub fn import_pages(
+    state: State<'_, AppState>,
+    sources: Vec<String>,
+) -> Result<(Manifest, usize), String> {
+    let root = state.root()?;
+    let (manifest, added) =
+        deck::import_sources(&root, &sources).map_err(|e| format!("导入失败: {e}"))?;
+    state
+        .watch
+        .mark_write(&root.join(deck::MANIFEST_FILE));
+    Ok((manifest, added))
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PathInfo {
+    pub path: String,
+    pub is_dir: bool,
+    pub has_deck: bool,
+    pub is_html: bool,
+}
+
+/// Classify dropped paths (the webview cannot stat them without the fs plugin).
+#[tauri::command]
+pub fn inspect_paths(paths: Vec<String>) -> Vec<PathInfo> {
+    paths
+        .into_iter()
+        .map(|p| {
+            let path = PathBuf::from(&p);
+            let is_dir = path.is_dir();
+            let ext = path
+                .extension()
+                .map(|e| e.to_string_lossy().to_lowercase())
+                .unwrap_or_default();
+            PathInfo {
+                path: p,
+                is_dir,
+                has_deck: is_dir && path.join(deck::MANIFEST_FILE).is_file(),
+                is_html: ext == "html" || ext == "htm" || ext == "xhtml",
             }
-        }
-    }
-    max + 1
+        })
+        .collect()
 }

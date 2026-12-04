@@ -12,12 +12,14 @@ export interface StageProps {
   present: boolean;
   onGoto: (i: number, dir: number) => void;
   onLink: (href: string) => void;
+  onEsc?: () => void;
 }
 
 type Role = "live" | "out" | "preload";
 
 export default function Stage(props: StageProps) {
-  const { deck, index, base, revs, scrollMem, present, onGoto, onLink } = props;
+  const { deck, index, base, revs, scrollMem, present, onGoto, onLink, onEsc } =
+    props;
   const pages = deck.manifest.pages;
 
   const [outgoing, setOutgoing] = useState<{ i: number; dir: number } | null>(
@@ -128,6 +130,7 @@ export default function Stage(props: StageProps) {
               scrollMem={scrollMem}
               onEdge={handleEdge}
               onLink={onLink}
+              onEsc={onEsc}
               onMetrics={(m: FrameMetrics) => {
                 if (role === "live" && scrollMem && page.file) {
                   scrollMem.current.set(page.file, { x: m.x, y: m.y });

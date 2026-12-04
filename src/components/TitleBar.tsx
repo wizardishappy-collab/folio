@@ -1,6 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import { useI18n } from "../i18n";
 import type { Deck, Mode } from "../lib/types";
+import { deckTitle } from "../lib/types";
+
+export interface RecentDeck {
+  title: string;
+  path: string;
+}
 
 export interface TitleBarProps {
   deck: Deck | null;
@@ -8,18 +15,30 @@ export interface TitleBarProps {
   mode: Mode;
   sidebar: boolean;
   editor: boolean;
+  agent: boolean;
   theme: "dark" | "light";
+  pageNumbers: boolean;
+  recents: RecentDeck[];
   onMode: (m: Mode) => void;
   onToggleSidebar: () => void;
   onToggleEditor: () => void;
+  onToggleAgent: () => void;
   onToggleTheme: () => void;
   onTogglePresent: () => void;
   onHelp: () => void;
   onRequestRename: () => void;
+  onTogglePageNumbers: () => void;
+  onOpenFolder: () => void;
+  onOpenRecent: (path: string) => void;
+  onRevealDeck: () => void;
+  onExportPdf: () => void;
 }
 
 export default function TitleBar(p: TitleBarProps) {
+  const { lang, t, setLang } = useI18n();
   const [maxed, setMaxed] = useState(false);
+  const [menu, setMenu] = useState<null | "project" | "settings">(null);
+  const barRef = useRef<HTMLElement>(null);
   const pages = p.deck?.manifest.pages ?? [];
   const total = pages.length;
   const cur = Math.min(p.index + 1, Math.max(total, 1));
@@ -38,19 +57,23 @@ export default function TitleBar(p: TitleBarProps) {
     return () => un?.();
   }, []);
 
-  const rename = () => {
-    if (!p.deck) return;
-    p.onRequestRename();
-  };
+  useEffect(() => {
+    if (!menu) return;
+    const onDown = (e: MouseEvent) => {
+      if (!barRef.current?.contains(e.target as Node)) setMenu(null);
+    };
+    window.addEventListener("mousedown", onDown);
+    return () => window.removeEventListener("mousedown", onDown);
+  }, [menu]);
 
   const modes: { id: Mode; label: string; hint: string }[] = [
-    { id: "flip", label: "翻页", hint: "B" },
-    { id: "continuous", label: "连续", hint: "C" },
-    { id: "grid", label: "概览", hint: "G" },
+    { id: "flip", label: t("modeFlip"), hint: "B" },
+    { id: "continuous", label: t("modeContinuous"), hint: "C" },
+    { id: "grid", label: t("modeGrid"), hint: "G" },
   ];
 
   return (
-    <header className="titlebar" data-tauri-drag-region>
+    <header className="titlebar" data-tauri-drag-region ref={barRef}>
       <div className="brand" data-tauri-drag-region>
         <div className="brand__mark" />
         <span className="brand__name">Folio</span>
@@ -58,13 +81,68 @@ export default function TitleBar(p: TitleBarProps) {
           <>
             <span className="brand__sep" />
             <button
-              className="deck-title"
-              title="双击重命名"
-              onDoubleClick={rename}
-              data-tauri-drag-region
+              className={`deck-title${menu === "project" ? " is-on" : ""}`}
+              title={t("renameHint")}
+              onClick={(e) => {
+                e.stopPropagation();
+                setMenu((m) => (m === "project" ? null : "project"));
+              }}
+              onDoubleClick={(e) => {
+                e.stopPropagation();
+                setMenu(null);
+                p.onRequestRename();
+              }}
             >
-              {p.deck.manifest.title}
+              {deckTitle(p.deck.manifest.title, lang)}
+              <svg viewBox="0 0 24 24" className="deck-title__caret">
+                <path d="M8 10l4 4 4-4" />
+              </svg>
             </button>
+            {menu === "project" && (
+              <div className="menu menu--project">
+                <div className="menu__label">{t("recentProjects")}</div>
+                {p.recents.length === 0 && (
+                  <div className="menu__empty">{t("noRecents")}</div>
+                )}
+                {p.recents.slice(0, 8).map((r) => (
+                  <button
+                    key={r.path}
+                    className="menu__item"
+                    title={r.path}
+                    onClick={() => {
+                      setMenu(null);
+                      p.onOpenRecent(r.path);
+                    }}
+                  >
+                    <span className="menu__item-label">{r.title}</span>
+                    <span className="menu__item-hint">
+                      {r.path.length > 42
+                        ? "…" + r.path.slice(-41)
+                        : r.path}
+                    </span>
+                  </button>
+                ))}
+                <div className="menu__sep" />
+                <button
+                  className="menu__item"
+                  onClick={() => {
+                    setMenu(null);
+                    p.onOpenFolder();
+                  }}
+                >
+                  {t("openFolder")}
+                </button>
+                <button
+                  className="menu__item"
+                  onClick={() => {
+                    setMenu(null);
+                    p.onRevealDeck();
+                  }}
+                >
+                  {t("revealInExplorer")}
+                </button>
+              </div>
+            )}
           </>
         )}
       </div>
@@ -83,16 +161,19 @@ export default function TitleBar(p: TitleBarProps) {
               </button>
             ))}
           </div>
-          <span className="page-indicator">
-            <b>{String(cur).padStart(2, "0")}</b> / {String(total).padStart(2, "0")}
-          </span>
+          {p.pageNumbers && (
+            <span className="page-indicator">
+              <b>{String(cur).padStart(2, "0")}</b> /{" "}
+              {String(total).padStart(2, "0")}
+            </span>
+          )}
         </div>
       )}
 
       <div className="titlebar__right">
         <button
           className={`ibtn${p.sidebar ? " is-on" : ""}`}
-          title="目录 (T)"
+          title={t("sidebarTip")}
           onClick={p.onToggleSidebar}
         >
           <svg viewBox="0 0 24 24">
@@ -102,7 +183,7 @@ export default function TitleBar(p: TitleBarProps) {
         </button>
         <button
           className={`ibtn${p.editor ? " is-on" : ""}`}
-          title="代码编辑器 (E)"
+          title={t("editorTip")}
           onClick={p.onToggleEditor}
         >
           <svg viewBox="0 0 24 24">
@@ -110,8 +191,17 @@ export default function TitleBar(p: TitleBarProps) {
           </svg>
         </button>
         <button
+          className={`ibtn${p.agent ? " is-on" : ""}`}
+          title={t("agentTip")}
+          onClick={p.onToggleAgent}
+        >
+          <svg viewBox="0 0 24 24">
+            <path d="M12 4.5c.5 3.2 1.8 4.5 5 5-3.2.5-4.5 1.8-5 5-.5-3.2-1.8-4.5-5-5 3.2-.5 4.5-1.8 5-5z" />
+          </svg>
+        </button>
+        <button
           className="ibtn"
-          title={p.theme === "dark" ? "切换到浅色" : "切换到深色"}
+          title={p.theme === "dark" ? t("themeLight") : t("themeDark")}
           onClick={p.onToggleTheme}
         >
           {p.theme === "dark" ? (
@@ -125,12 +215,72 @@ export default function TitleBar(p: TitleBarProps) {
             </svg>
           )}
         </button>
-        <button className="ibtn" title="演示模式 (F)" onClick={p.onTogglePresent}>
+        <button
+          className="ibtn"
+          title={t("presentTip")}
+          onClick={p.onTogglePresent}
+        >
           <svg viewBox="0 0 24 24">
             <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
           </svg>
         </button>
-        <button className="ibtn" title="快捷键 (?)" onClick={p.onHelp}>
+        <div className="titlebar__menu-anchor">
+          <button
+            className={`ibtn${menu === "settings" ? " is-on" : ""}`}
+            title={t("settingsMenu")}
+            onClick={(e) => {
+              e.stopPropagation();
+              setMenu((m) => (m === "settings" ? null : "settings"));
+            }}
+          >
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6L18 18M18 6l-1.4 1.4M7.4 16.6L6 18" />
+            </svg>
+          </button>
+          {menu === "settings" && (
+            <div className="menu menu--settings">
+              <button
+                className="menu__item"
+                onClick={() => {
+                  p.onTogglePageNumbers();
+                }}
+              >
+                <span className="menu__check">
+                  {p.pageNumbers ? "✓" : ""}
+                </span>
+                {t("pageNumbers")}
+              </button>
+              <button
+                className="menu__item"
+                onClick={() => {
+                  setMenu(null);
+                  p.onExportPdf();
+                }}
+              >
+                <span className="menu__check" />
+                {t("exportPdf")}
+              </button>
+              <div className="menu__sep" />
+              <div className="menu__label">{t("language")}</div>
+              <button
+                className={`menu__item${lang === "zh" ? " is-on" : ""}`}
+                onClick={() => setLang("zh")}
+              >
+                <span className="menu__check">{lang === "zh" ? "✓" : ""}</span>
+                {t("langZh")}
+              </button>
+              <button
+                className={`menu__item${lang === "en" ? " is-on" : ""}`}
+                onClick={() => setLang("en")}
+              >
+                <span className="menu__check">{lang === "en" ? "✓" : ""}</span>
+                {t("langEn")}
+              </button>
+            </div>
+          )}
+        </div>
+        <button className="ibtn" title={t("helpTip")} onClick={p.onHelp}>
           <svg viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="9" />
             <path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .9-1 1.6v.3" />
@@ -141,7 +291,7 @@ export default function TitleBar(p: TitleBarProps) {
         <div className="win-controls">
           <button
             className="ibtn"
-            title="最小化"
+            title={t("minimize")}
             onClick={() => void getCurrentWindow().minimize()}
           >
             <svg viewBox="0 0 24 24">
@@ -150,7 +300,7 @@ export default function TitleBar(p: TitleBarProps) {
           </button>
           <button
             className="ibtn"
-            title={maxed ? "还原" : "最大化"}
+            title={maxed ? t("restore") : t("maximize")}
             onClick={() => {
               void getCurrentWindow()
                 .toggleMaximize()
@@ -170,7 +320,7 @@ export default function TitleBar(p: TitleBarProps) {
           </button>
           <button
             className="ibtn ibtn--close"
-            title="关闭"
+            title={t("closeWin")}
             onClick={() => void getCurrentWindow().close()}
           >
             <svg viewBox="0 0 24 24">

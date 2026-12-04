@@ -78,6 +78,12 @@
     }
   }, { passive: true });
 
+  // Escape reaches the shell too (exit present mode / close overlays) when
+  // focus sits inside this document. The page keeps its own Escape handling.
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') send({ t: 'esc' });
+  });
+
   document.addEventListener('click', function (e) {
     var node = e.target;
     var a = node && node.closest ? node.closest('a[href]') : null;

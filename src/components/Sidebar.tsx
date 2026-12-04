@@ -1,31 +1,47 @@
 import { useEffect, useRef, useState } from "react";
-import type { Deck, PageEntry } from "../lib/types";
+import { useI18n } from "../i18n";
+import type {
+  Deck,
+  InsertTarget,
+  PageEntry,
+  Section,
+} from "../lib/types";
 
 export interface SidebarProps {
   deck: Deck;
   index: number;
+  pageNumbers: boolean;
+  insertTarget: InsertTarget | null;
+  agentTouched?: ReadonlySet<string>;
   onSelect: (i: number) => void;
   onRename: (file: string, title: string) => Promise<void>;
-  onReorder: (from: number, to: number) => void;
+  onMove: (from: number, to: number, section: string | null) => void;
+  onInsertTarget: (t: InsertTarget | null) => void;
   onCreate: (after: number) => void;
+  onCreateSubSection: (parentId: string) => void;
   onDelete: (page: PageEntry) => void;
   onReveal: (page: PageEntry) => void;
   onExternal: (page: PageEntry) => void;
 }
 
 type Row =
-  | { kind: "section"; title: string; key: string }
-  | { kind: "page"; page: PageEntry; i: number };
+  | {
+      kind: "section";
+      title: string;
+      key: string;
+      depth: number;
+      pos: number;
+      sid?: string;
+    }
+  | { kind: "page"; page: PageEntry; i: number; depth: number };
 
-interface MenuState {
-  x: number;
-  y: number;
-  page: PageEntry;
-  i: number;
-}
+type MenuState =
+  | { kind: "page"; x: number; y: number; page: PageEntry; i: number }
+  | { kind: "section"; x: number; y: number; sid: string };
 
 export default function Sidebar(props: SidebarProps) {
-  const { deck, index, onSelect } = props;
+  const { t } = useI18n();
+  const { deck, index, onSelect, pageNumbers, insertTarget } = props;
   const pages = deck.manifest.pages;
   const sections = deck.manifest.sections;
 
@@ -33,25 +49,105 @@ export default function Sidebar(props: SidebarProps) {
   const [draft, setDraft] = useState("");
   const [menu, setMenu] = useState<MenuState | null>(null);
   const dragFrom = useRef<number | null>(null);
-  const [dropTarget, setDropTarget] = useState<{ i: number; below: boolean } | null>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
 
+  const sectionById = new Map(sections.map((s) => [s.id, s]));
+  const chainOf = (id: string): Section[] => {
+    const chain: Section[] = [];
+    let cur = sectionById.get(id);
+    let guard = 0;
+    while (cur && guard++ < 16) {
+      chain.unshift(cur);
+      cur = cur.parent ? sectionById.get(cur.parent) : undefined;
+    }
+    return chain;
+  };
+
+  /* ---- rows: section headers derived from page order ---- */
   const rows: Row[] = [];
-  if (pages.length > 0) {
-    let last: string | null | undefined = undefined;
-    pages.forEach((p, i) => {
-      const sec = p.section ?? null;
-      if (sections.length > 0 && sec !== last) {
-        const s = sections.find((x) => x.id === sec);
+  let last: string | null | undefined = undefined;
+  let lastChain: Section[] = [];
+  pages.forEach((p, i) => {
+    const sec = p.section ?? null;
+    if (sections.length > 0 && sec !== last) {
+      if (sec == null) {
         rows.push({
           kind: "section",
-          title: s ? s.title : sec ?? "未分组",
+          title: t("ungrouped"),
           key: `${i}-sec`,
+          depth: 0,
+          pos: i,
         });
-        last = sec;
+        lastChain = [];
+      } else {
+        const chain = chainOf(sec);
+        let common = 0;
+        while (
+          common < chain.length &&
+          common < lastChain.length &&
+          lastChain[common].id === chain[common].id
+        ) {
+          common++;
+        }
+        for (let k = common; k < chain.length; k++) {
+          rows.push({
+            kind: "section",
+            title: chain[k].title,
+            key: `${i}-s${k}`,
+            depth: k,
+            pos: i,
+            sid: chain[k].id,
+          });
+        }
+        lastChain = chain;
       }
-      rows.push({ kind: "page", page: p, i });
-    });
+      last = sec;
+    }
+    const depth = sec && sections.length > 0 ? chainOf(sec).length : 0;
+    rows.push({ kind: "page", page: p, i, depth });
+  });
+
+  /* ---- render sections that no page references yet (new/empty) ---- */
+  const lastAt = new Map<string, number>();
+  rows.forEach((r, ri) => {
+    if (r.kind === "page" && r.page.section) {
+      for (const s of chainOf(r.page.section)) lastAt.set(s.id, ri);
+    }
+  });
+  const chainDepth = (id: string) => Math.max(0, chainOf(id).length - 1);
+  const empty = sections.filter((s) => !lastAt.has(s.id));
+  empty.sort((a, b) => chainDepth(a.id) - chainDepth(b.id));
+  for (const s of empty) {
+    const parentIdx =
+      s.parent && sectionById.has(s.parent) ? lastAt.get(s.parent) : undefined;
+    const depth = chainDepth(s.id);
+    const key = `empty-${s.id}`;
+    if (parentIdx != null && parentIdx < rows.length) {
+      const anchor = rows[parentIdx];
+      const pos = anchor.kind === "page" ? anchor.i + 1 : anchor.pos;
+      rows.splice(parentIdx + 1, 0, {
+        kind: "section",
+        title: s.title,
+        key,
+        depth,
+        pos,
+        sid: s.id,
+      });
+      lastAt.forEach((v, k) => {
+        if (v > parentIdx) lastAt.set(k, v + 1);
+      });
+      lastAt.set(s.id, parentIdx + 1);
+    } else {
+      rows.push({
+        kind: "section",
+        title: s.title,
+        key,
+        depth,
+        pos: pages.length,
+        sid: s.id,
+      });
+      lastAt.set(s.id, rows.length - 1);
+    }
   }
 
   useEffect(() => {
@@ -78,31 +174,62 @@ export default function Sidebar(props: SidebarProps) {
     const file = editing;
     setEditing(null);
     if (!file) return;
-    const t = draft.trim();
-    if (!t) return;
+    const title = draft.trim();
+    if (!title) return;
     const p = pages.find((x) => x.file === file);
-    if (p && p.title !== t) await props.onRename(file, t);
+    if (p && p.title !== title) await props.onRename(file, title);
   };
 
   const commitDrop = () => {
     const from = dragFrom.current;
-    const target = dropTarget;
+    const target = insertTarget;
     dragFrom.current = null;
-    setDropTarget(null);
+    props.onInsertTarget(null);
     if (from == null || !target) return;
+    if (from >= pages.length) return;
+
+    if (target.kind === "section") {
+      let to = target.pos;
+      if (from < to) to -= 1;
+      props.onMove(from, to, target.sid ?? null);
+      return;
+    }
+
+    const dest = pages[target.i];
+    if (!dest) return;
     let to = target.below ? target.i + 1 : target.i;
     if (from < to) to -= 1;
-    if (to === from) return;
-    props.onReorder(from, to);
+    const sec = dest.section ?? null;
+    if (to === from && sec === (pages[from].section ?? null)) return;
+    props.onMove(from, to, sec);
+  };
+
+  const overRow = (e: React.DragEvent, i: number) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const below = e.clientY > r.top + r.height / 2;
+    props.onInsertTarget({ kind: "page", i, below });
+  };
+
+  const overSection = (e: React.DragEvent, row: Extract<Row, { kind: "section" }>) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+    props.onInsertTarget({
+      kind: "section",
+      key: row.key,
+      sid: row.sid ?? null,
+      pos: row.pos,
+    });
   };
 
   return (
     <aside className="sidebar">
       <div className="sidebar__head">
-        <span className="sidebar__title">目录</span>
+        <span className="sidebar__title">{t("toc")}</span>
         <button
           className="ibtn"
-          title="在当前页之后新建页面"
+          title={t("newPageAfter")}
           onClick={() => props.onCreate(index)}
         >
           <svg viewBox="0 0 24 24">
@@ -114,15 +241,55 @@ export default function Sidebar(props: SidebarProps) {
       <div className="sidebar__body" ref={bodyRef}>
         {rows.length === 0 && (
           <div className="empty-note" style={{ height: "30vh" }}>
-            空演示文稿
+            {t("emptyDeck")}
             <br />
-            点击上方 + 创建第一页
+            {t("emptyDeckHint")}
           </div>
         )}
         {rows.map((row) =>
           row.kind === "section" ? (
-            <div className="section-label" key={row.key}>
-              {row.title}
+            <div
+              className={`section-label${
+                insertTarget?.kind === "section" &&
+                insertTarget.key === row.key
+                  ? " is-dragover"
+                  : ""
+              }`}
+              key={row.key}
+              data-drop-kind="section"
+              data-key={row.key}
+              data-sid={row.sid ?? ""}
+              data-pos={row.pos}
+              style={{ paddingLeft: 6 + row.depth * 12 }}
+              onDragOver={(e) => overSection(e, row)}
+              onDrop={(e) => {
+                e.preventDefault();
+                commitDrop();
+              }}
+              onContextMenu={(e) => {
+                if (!row.sid) return;
+                e.preventDefault();
+                setMenu({
+                  kind: "section",
+                  x: e.clientX,
+                  y: e.clientY,
+                  sid: row.sid,
+                });
+              }}
+            >
+              <span className="section-label__text">{row.title}</span>
+              {row.sid && (
+                <button
+                  className="section-label__add"
+                  title={t("newSubsection")}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    props.onCreateSubSection(row.sid!);
+                  }}
+                >
+                  +
+                </button>
+              )}
             </div>
           ) : (
             <div
@@ -130,43 +297,57 @@ export default function Sidebar(props: SidebarProps) {
               className={[
                 "row",
                 row.i === index ? "is-active" : "",
-                dropTarget?.i === row.i && dropTarget.below ? "is-dragover-below" : "",
-                dropTarget?.i === row.i && !dropTarget.below ? "is-dragover" : "",
+                insertTarget?.kind === "page" &&
+                  insertTarget.i === row.i &&
+                  insertTarget.below
+                  ? "is-dragover-below"
+                  : "",
+                insertTarget?.kind === "page" &&
+                  insertTarget.i === row.i &&
+                  !insertTarget.below
+                  ? "is-dragover"
+                  : "",
                 dragFrom.current === row.i ? "is-dragging" : "",
+                props.agentTouched?.has(row.page.file) ? "is-agent" : "",
               ]
                 .filter(Boolean)
                 .join(" ")}
+              style={{ paddingLeft: 9 + row.depth * 10 }}
+              data-drop-kind="page"
+              data-i={row.i}
               draggable={editing !== row.page.file}
               onClick={() => onSelect(row.i)}
               onDoubleClick={() => startEdit(row.page)}
               onContextMenu={(e) => {
                 e.preventDefault();
-                setMenu({ x: e.clientX, y: e.clientY, page: row.page, i: row.i });
+                setMenu({
+                  kind: "page",
+                  x: e.clientX,
+                  y: e.clientY,
+                  page: row.page,
+                  i: row.i,
+                });
               }}
               onDragStart={(e) => {
                 dragFrom.current = row.i;
                 e.dataTransfer.effectAllowed = "move";
                 e.dataTransfer.setData("text/plain", String(row.i));
               }}
-              onDragOver={(e) => {
-                e.preventDefault();
-                e.dataTransfer.dropEffect = "move";
-                const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-                const below = e.clientY > r.top + r.height / 2;
-                setDropTarget({ i: row.i, below });
-              }}
+              onDragOver={(e) => overRow(e, row.i)}
               onDrop={(e) => {
                 e.preventDefault();
                 commitDrop();
               }}
               onDragEnd={() => {
                 dragFrom.current = null;
-                setDropTarget(null);
+                props.onInsertTarget(null);
               }}
             >
-              <span className="row__num">
-                {String(row.i + 1).padStart(2, "0")}
-              </span>
+              {pageNumbers && (
+                <span className="row__num">
+                  {String(row.i + 1).padStart(2, "0")}
+                </span>
+              )}
               {editing === row.page.file ? (
                 <input
                   className="row__edit"
@@ -183,13 +364,28 @@ export default function Sidebar(props: SidebarProps) {
               ) : (
                 <span className="row__title">{row.page.title}</span>
               )}
+              {row.page.notes && row.page.notes.trim() && (
+                <span
+                  className="row__notes"
+                  title={t("notesLabel")}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <svg viewBox="0 0 24 24">
+                    <path d="M6 4h9l3 3v13H6z" />
+                    <path d="M9 11h6M9 15h4" />
+                  </svg>
+                </span>
+              )}
               <button
                 className="row__dots"
-                title="更多"
+                title={t("more")}
                 onClick={(e) => {
                   e.stopPropagation();
-                  const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+                  const r = (
+                    e.currentTarget as HTMLElement
+                  ).getBoundingClientRect();
                   setMenu({
+                    kind: "page",
                     x: r.left,
                     y: r.bottom + 4,
                     page: row.page,
@@ -205,37 +401,82 @@ export default function Sidebar(props: SidebarProps) {
       </div>
 
       <div className="sidebar__foot">
-        <span>{pages.length} 页</span>
+        <span>{t("pagesCount", { n: pages.length })}</span>
         <span className="sidebar__path" title={deck.root}>
           {deck.root}
         </span>
       </div>
 
-      {menu && (
+      {menu?.kind === "page" && (
         <div
-          className="menu"
+          className="menu menu--context"
           style={{ left: menu.x, top: menu.y }}
           onClick={(e) => e.stopPropagation()}
         >
-          <button className="menu__item" onClick={() => { startEdit(menu.page); setMenu(null); }}>
-            编辑标题
+          <button
+            className="menu__item"
+            onClick={() => {
+              startEdit(menu.page);
+              setMenu(null);
+            }}
+          >
+            {t("editTitle")}
           </button>
-          <button className="menu__item" onClick={() => { props.onCreate(menu.i); setMenu(null); }}>
-            在此页后新建
+          <button
+            className="menu__item"
+            onClick={() => {
+              props.onCreate(menu.i);
+              setMenu(null);
+            }}
+          >
+            {t("newAfterHere")}
           </button>
           <div className="menu__sep" />
-          <button className="menu__item" onClick={() => { props.onReveal(menu.page); setMenu(null); }}>
-            在资源管理器中显示
+          <button
+            className="menu__item"
+            onClick={() => {
+              props.onReveal(menu.page);
+              setMenu(null);
+            }}
+          >
+            {t("reveal")}
           </button>
-          <button className="menu__item" onClick={() => { props.onExternal(menu.page); setMenu(null); }}>
-            用外部编辑器打开
+          <button
+            className="menu__item"
+            onClick={() => {
+              props.onExternal(menu.page);
+              setMenu(null);
+            }}
+          >
+            {t("openExternal")}
           </button>
           <div className="menu__sep" />
           <button
             className="menu__item menu__item--danger"
-            onClick={() => { props.onDelete(menu.page); setMenu(null); }}
+            onClick={() => {
+              props.onDelete(menu.page);
+              setMenu(null);
+            }}
           >
-            删除这一页
+            {t("deletePage")}
+          </button>
+        </div>
+      )}
+
+      {menu?.kind === "section" && (
+        <div
+          className="menu menu--context"
+          style={{ left: menu.x, top: menu.y }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <button
+            className="menu__item"
+            onClick={() => {
+              props.onCreateSubSection(menu.sid);
+              setMenu(null);
+            }}
+          >
+            {t("newSubsection")}
           </button>
         </div>
       )}
