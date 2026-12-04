@@ -32,6 +32,7 @@ export const en: Dict = {
   noRecents: "No recent decks",
   pageNumbers: "Page numbers",
   exportPdf: "Export PDF",
+  exportZip: "Export ZIP",
   language: "Language",
   speakerNotes: "Speaker notes",
   settingsMenu: "Settings",
@@ -87,6 +88,7 @@ export const en: Dict = {
   serverFail: "Local server failed: {e}",
   dropNeedFolder: "Drop a folder that contains HTML files",
   exportFail: "Export failed: {e}",
+  zipExported: "ZIP exported",
 
   // drop hints
   dropOpen: "Release to open the deck folder",

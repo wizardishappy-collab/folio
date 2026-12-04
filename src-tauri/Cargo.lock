@@ -3877,6 +3877,8 @@ name = "tauri-app"
 version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
+ "crc32fast",
+ "flate2",
  "mime_guess",
  "notify",
  "serde",

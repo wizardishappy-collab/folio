@@ -73,46 +73,57 @@
 }
 
 .frame--in-next {
-  animation: in-next 340ms var(--ease-out) both;
+  animation: in-next 200ms var(--ease-out) both;
 }
 
 .frame--in-prev {
-  animation: in-prev 340ms var(--ease-out) both;
+  animation: in-prev 200ms var(--ease-out) both;
 }
 
 .frame--out-next {
-  animation: out-next 300ms var(--ease) both;
+  animation: out-next 200ms var(--ease) both;
 }
 
 .frame--out-prev {
-  animation: out-prev 300ms var(--ease) both;
+  animation: out-prev 200ms var(--ease) both;
 }
 
 @keyframes in-next {
   from {
     opacity: 0;
-    transform: translate3d(0, 26px, 0) scale(0.994);
+    transform: translate3d(0, 10px, 0);
   }
 }
 
 @keyframes in-prev {
   from {
     opacity: 0;
-    transform: translate3d(0, -26px, 0) scale(0.994);
+    transform: translate3d(0, -10px, 0);
   }
 }
 
+/* The outgoing page stays opaque underneath while the incoming page fades in
+   on top, so the light stage background never flashes through during a flip. */
 @keyframes out-next {
   to {
-    opacity: 0;
-    transform: translate3d(0, -18px, 0);
+    transform: translate3d(0, -6px, 0);
   }
 }
 
 @keyframes out-prev {
   to {
-    opacity: 0;
-    transform: translate3d(0, 18px, 0);
+    transform: translate3d(0, 6px, 0);
+  }
+}
+
+/* Keep flips gentle for people sensitive to motion. */
+@media (prefers-reduced-motion: reduce) {
+  .frame--in-next,
+  .frame--in-prev,
+  .frame--out-next,
+  .frame--out-prev {
+    animation-duration: 1ms;
+    animation-delay: 0ms;
   }
 }
 

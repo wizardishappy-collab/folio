@@ -349,3 +349,20 @@ pub fn inspect_paths(paths: Vec<String>) -> Vec<PathInfo> {
         })
         .collect()
 }
+
+/// Zip the current deck folder into the user-chosen path.
+#[tauri::command]
+pub fn export_zip(state: State<'_, AppState>, dest: String) -> Result<usize, String> {
+    let root = state.root()?;
+    let target = PathBuf::from(&dest);
+    if target.is_dir() {
+        return Err("目标路径是文件夹，请选择 .zip 文件".into());
+    }
+    if let Some(parent) = target.parent()
+        && !parent.as_os_str().is_empty()
+        && !parent.is_dir()
+    {
+        return Err("目标文件夹不存在".into());
+    }
+    crate::ziputil::write_zip(&root, &target).map_err(|e| format!("导出失败: {e}"))
+}

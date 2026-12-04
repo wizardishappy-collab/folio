@@ -30,6 +30,7 @@ export const zh = {
   noRecents: "暂无最近记录",
   pageNumbers: "页码显示",
   exportPdf: "导出 PDF",
+  exportZip: "导出 ZIP",
   language: "语言",
   speakerNotes: "演讲者备注",
   settingsMenu: "设置",
@@ -84,6 +85,7 @@ export const zh = {
   serverFail: "本地服务启动失败：{e}",
   dropNeedFolder: "请拖入一个包含 HTML 的文件夹",
   exportFail: "导出失败：{e}",
+  zipExported: "已导出 ZIP 文件",
 
   // 拖放提示
   dropOpen: "松开以打开演示文稿文件夹",

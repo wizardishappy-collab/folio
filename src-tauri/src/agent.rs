@@ -173,8 +173,64 @@ enum OcLine {
     Password(String),
 }
 
+/// Find the best `opencode` binary. A machine can have two installs (e.g. an
+/// old chocolatey v1 on PATH and a newer v2 under `~/.opencode/bin`). v2 speaks
+/// the current HTTP API (and uses a compatible database), so prefer it.
+fn resolve_opencode() -> std::path::PathBuf {
+    use std::path::PathBuf;
+
+    let home = std::env::var_os("USERPROFILE")
+        .or_else(|| std::env::var_os("HOME"))
+        .map(PathBuf::from);
+
+    let mut candidates: Vec<PathBuf> = Vec::new();
+    if let Some(h) = &home {
+        #[cfg(target_os = "windows")]
+        candidates.push(h.join(".opencode").join("bin").join("opencode.exe"));
+        #[cfg(not(target_os = "windows"))]
+        candidates.push(h.join(".opencode").join("bin").join("opencode"));
+    }
+    candidates.push(PathBuf::from("opencode"));
+
+    let mut any: Option<PathBuf> = None;
+    for cand in candidates {
+        if cand.is_absolute() && !cand.exists() {
+            continue;
+        }
+        match opencode_major_version(&cand.to_string_lossy()) {
+            Some(major) if major >= 2 => return cand,
+            Some(_) => {
+                if any.is_none() {
+                    any = Some(cand);
+                }
+            }
+            None => {
+                if any.is_none() {
+                    any = Some(cand);
+                }
+            }
+        }
+    }
+    any.unwrap_or_else(|| PathBuf::from("opencode"))
+}
+
+fn opencode_major_version(cmd: &str) -> Option<u32> {
+    let out = Command::new(cmd).arg("--version").output().ok()?;
+    if !out.status.success() {
+        return None;
+    }
+    let text = String::from_utf8_lossy(&out.stdout).to_string();
+    for tok in text.split(|c: char| !c.is_ascii_digit()) {
+        if !tok.is_empty() {
+            return tok.parse::<u32>().ok();
+        }
+    }
+    None
+}
+
 fn spawn_serve(g: &mut OcInner) -> Result<String, String> {
-    let mut child = Command::new("opencode")
+    let bin = resolve_opencode();
+    let mut child = Command::new(&bin)
         .args(["serve", "--port", "0", "--hostname", "127.0.0.1"])
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())

@@ -3,7 +3,7 @@ import { listen } from "@tauri-apps/api/event";
 import { getVersion } from "@tauri-apps/api/app";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { ask, open as openDialog } from "@tauri-apps/plugin-dialog";
+import { ask, open as openDialog, save as saveDialog } from "@tauri-apps/plugin-dialog";
 
 import TitleBar, { type RecentDeck } from "./components/TitleBar";
 import Sidebar from "./components/Sidebar";
@@ -604,6 +604,28 @@ export default function App() {
     }
   }, [showToast, t]);
 
+  const exportZip = useCallback(async () => {
+    const d = deckRef.current;
+    if (!d) return;
+    const base =
+      typeof d.manifest.title === "object"
+        ? d.manifest.title.zh || d.manifest.title.en
+        : d.manifest.title;
+    const name = (base || "deck").replace(/[\\/:*?"<>|]/g, "").trim() || "deck";
+    try {
+      const dest = await saveDialog({
+        defaultPath: `${name}.zip`,
+        filters: [{ name: "ZIP", extensions: ["zip"] }],
+      });
+      if (!dest) return;
+      await api.exportZip(dest);
+      showToast(t("zipExported"));
+      await api.revealItem(dest).catch(() => undefined);
+    } catch (e) {
+      showToast(String(e), "bad");
+    }
+  }, [showToast, t]);
+
   const revealDeck = useCallback(() => {
     const d = deckRef.current;
     if (d) void api.revealItem(d.root).catch(() => undefined);
@@ -914,9 +936,11 @@ export default function App() {
         } else if (type === "drop") {
           setDropHint(null);
           setDropOverSidebar(false);
+          const prevTarget = targetRef.current;
           clearTarget();
           baseHintRef.current = null;
-          const target = css ? pickTarget(css.x, css.y) : null;
+          const target =
+            (css ? pickTarget(css.x, css.y) : null) ?? prevTarget;
           if (target && deckRef.current)
             void importToTarget(e.payload.paths, target);
           else void handleDropped(e.payload.paths);
@@ -1400,6 +1424,7 @@ export default function App() {
           onOpenRecent={(p) => void openDeck(p)}
           onRevealDeck={revealDeck}
           onExportPdf={() => void exportPdf()}
+          onExportZip={() => void exportZip()}
         />
       )}
 

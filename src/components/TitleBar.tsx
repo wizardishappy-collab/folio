@@ -33,6 +33,7 @@ export interface TitleBarProps {
   onOpenRecent: (path: string) => void;
   onRevealDeck: () => void;
   onExportPdf: () => void;
+  onExportZip: () => void;
 }
 
 export default function TitleBar(p: TitleBarProps) {
@@ -261,6 +262,16 @@ export default function TitleBar(p: TitleBarProps) {
               >
                 <span className="menu__check" />
                 {t("exportPdf")}
+              </button>
+              <button
+                className="menu__item"
+                onClick={() => {
+                  setMenu(null);
+                  p.onExportZip();
+                }}
+              >
+                <span className="menu__check" />
+                {t("exportZip")}
               </button>
               <div className="menu__sep" />
               <div className="menu__label">{t("language")}</div>

@@ -4,6 +4,7 @@ mod deck;
 mod mcp;
 mod server;
 mod watch;
+mod ziputil;
 
 use std::path::PathBuf;
 use tauri::Manager;
@@ -36,6 +37,7 @@ pub fn run() {
             commands::import_pages,
             commands::inspect_paths,
             commands::page_mtimes,
+            commands::export_zip,
             agent::agent_http,
             agent::agent_opencode_start,
             agent::agent_opencode_status,

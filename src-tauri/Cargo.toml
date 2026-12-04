@@ -23,6 +23,8 @@ notify = "6"
 mime_guess = "2"
 uuid = { version = "1", features = ["v4"] }
 base64 = "0.22"
+crc32fast = "1"
+flate2 = "1"
 ureq = { version = "2", features = ["tls"] }
 
 [profile.release]
