@@ -52,6 +52,14 @@
 
 > **从 PowerPoint 迁移？** Folio 不打开 `.pptx` —— 这正是它的取舍。把一页内容重做成 HTML 之后，剩下的可以交给智能体。需要发给别人看时，仍然可以导出 PDF。
 
+### 界面一览
+
+| 网格总览 | 内置编辑器 |
+|---|---|
+| ![网格视图](docs/screenshot-grid.png) | ![编辑器](docs/screenshot-editor.png) |
+| **AI 智能体** | **放映模式** |
+| ![智能体面板](docs/screenshot-agent.png) | ![放映模式](docs/screenshot-present.png) |
+
 ## 功能
 
 ### 四种看法

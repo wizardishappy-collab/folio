@@ -52,6 +52,14 @@ Most presentation tools store your work in a proprietary binary. Folio stores it
 
 > **Coming from PowerPoint?** Folio does not open `.pptx` — that is the point. Rebuild a slide as HTML once, then let the agent help with the rest. You can still export a PDF for people who just need something to read.
 
+### See it in action
+
+| Grid overview | Built-in editor |
+|---|---|
+| ![Grid view](docs/screenshot-grid.png) | ![Editor](docs/screenshot-editor.png) |
+| **AI agent** | **Present mode** |
+| ![Agent panel](docs/screenshot-agent.png) | ![Present mode](docs/screenshot-present.png) |
+
 ## Features
 
 ### Four ways to look at a deck
