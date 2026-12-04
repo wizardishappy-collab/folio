@@ -39,6 +39,25 @@ type MenuState =
   | { kind: "page"; x: number; y: number; page: PageEntry; i: number }
   | { kind: "section"; x: number; y: number; sid: string };
 
+/** Resolve the TOC drop target under a viewport point. */
+function targetAt(x: number, y: number): InsertTarget | null {
+  const el = document.elementFromPoint(x, y) as HTMLElement | null;
+  const hit = el?.closest<HTMLElement>("[data-drop-kind]");
+  if (!hit) return null;
+  if (hit.dataset.dropKind === "section") {
+    return {
+      kind: "section",
+      key: hit.dataset.key ?? "",
+      sid: hit.dataset.sid || null,
+      pos: Number(hit.dataset.pos ?? 0),
+    };
+  }
+  const i = Number(hit.dataset.i ?? -1);
+  if (i < 0) return null;
+  const r = hit.getBoundingClientRect();
+  return { kind: "page", i, below: y > r.top + r.height / 2 };
+}
+
 export default function Sidebar(props: SidebarProps) {
   const { t } = useI18n();
   const { deck, index, onSelect, pageNumbers, insertTarget } = props;
@@ -48,12 +67,30 @@ export default function Sidebar(props: SidebarProps) {
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const [menu, setMenu] = useState<MenuState | null>(null);
-  const dragFrom = useRef<number | null>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   /** Local drop target for dragging existing pages; independent of the
    *  App-level state used for external file drops, so the two never collide. */
   const [dragTarget, setDragTarget] = useState<InsertTarget | null>(null);
   const dropTarget = dragTarget ?? insertTarget;
+
+  /* ---- pointer-driven reordering ----
+   * Tauri installs a native file-drop target on Windows, which stops the
+   * webview from ever starting an HTML5 drag. Dragging pages with the pointer
+   * instead keeps internal reordering working next to OS file drops. */
+  const [dragFrom, setDragFrom] = useState<number | null>(null);
+  const dragTargetRef = useRef<InsertTarget | null>(null);
+  const pressRef = useRef<{
+    from: number;
+    x: number;
+    y: number;
+    pointerId: number;
+    active: boolean;
+  } | null>(null);
+  const suppressClickRef = useRef(false);
+  const scrollRef = useRef<{ raf: number; dir: number }>({ raf: 0, dir: 0 });
+  const applyDropRef = useRef<(from: number, target: InsertTarget | null) => void>(
+    () => undefined,
+  );
 
   const sectionById = new Map(sections.map((s) => [s.id, s]));
   const chainOf = (id: string): Section[] => {
@@ -184,13 +221,8 @@ export default function Sidebar(props: SidebarProps) {
     if (p && p.title !== title) await props.onRename(file, title);
   };
 
-  const commitDrop = () => {
-    const from = dragFrom.current;
-    const target = dropTarget;
-    dragFrom.current = null;
-    setDragTarget(null);
-    if (from == null || !target) return;
-    if (from >= pages.length) return;
+  const applyDrop = (from: number, target: InsertTarget | null) => {
+    if (from >= pages.length || !target) return;
 
     if (target.kind === "section") {
       let to = target.pos;
@@ -207,24 +239,111 @@ export default function Sidebar(props: SidebarProps) {
     if (to === from && sec === (pages[from].section ?? null)) return;
     props.onMove(from, to, sec);
   };
+  applyDropRef.current = applyDrop;
 
-  const overRow = (e: React.DragEvent, i: number) => {
-    e.preventDefault();
-    e.dataTransfer.dropEffect = "move";
-    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    const below = e.clientY > r.top + r.height / 2;
-    setDragTarget({ kind: "page", i, below });
-  };
+  useEffect(() => {
+    const stopScroll = () => {
+      if (scrollRef.current.raf) cancelAnimationFrame(scrollRef.current.raf);
+      scrollRef.current = { raf: 0, dir: 0 };
+    };
+    const autoScroll = () => {
+      const body = bodyRef.current;
+      const dir = scrollRef.current.dir;
+      if (!body || !dir) {
+        scrollRef.current.raf = 0;
+        return;
+      }
+      body.scrollTop += dir * 12;
+      scrollRef.current.raf = requestAnimationFrame(autoScroll);
+    };
+    const setScroll = (dir: number) => {
+      const s = scrollRef.current;
+      if (s.dir === dir) return;
+      s.dir = dir;
+      if (!dir) stopScroll();
+      else if (!s.raf) s.raf = requestAnimationFrame(autoScroll);
+    };
 
-  const overSection = (e: React.DragEvent, row: Extract<Row, { kind: "section" }>) => {
-    e.preventDefault();
-    e.dataTransfer.dropEffect = "move";
-    setDragTarget({
-      kind: "section",
-      key: row.key,
-      sid: row.sid ?? null,
-      pos: row.pos,
-    });
+    const move = (e: PointerEvent) => {
+      const press = pressRef.current;
+      if (!press || e.pointerId !== press.pointerId) return;
+      if (!press.active) {
+        if (Math.hypot(e.clientX - press.x, e.clientY - press.y) < 4) return;
+        press.active = true;
+        setDragFrom(press.from);
+        document.body.classList.add("is-reordering");
+      }
+      e.preventDefault();
+      const target = targetAt(e.clientX, e.clientY);
+      if (target) {
+        dragTargetRef.current = target;
+        setDragTarget(target);
+      }
+      const body = bodyRef.current;
+      if (body) {
+        const r = body.getBoundingClientRect();
+        const edge = 28;
+        if (e.clientY < r.top + edge) setScroll(-1);
+        else if (e.clientY > r.bottom - edge) setScroll(1);
+        else setScroll(0);
+      }
+    };
+
+    const end = (e: PointerEvent) => {
+      const press = pressRef.current;
+      if (!press || e.pointerId !== press.pointerId) return;
+      pressRef.current = null;
+      stopScroll();
+      document.body.classList.remove("is-reordering");
+      if (!press.active) return;
+      const from = press.from;
+      const target = dragTargetRef.current;
+      dragTargetRef.current = null;
+      setDragFrom(null);
+      setDragTarget(null);
+      // Swallow the click that follows the pointerup so a drag never also
+      // navigates to the page it was dropped on.
+      suppressClickRef.current = true;
+      applyDropRef.current(from, target);
+      window.setTimeout(() => {
+        suppressClickRef.current = false;
+      }, 0);
+    };
+
+    const cancel = (e: PointerEvent) => {
+      const press = pressRef.current;
+      if (!press || e.pointerId !== press.pointerId) return;
+      pressRef.current = null;
+      stopScroll();
+      document.body.classList.remove("is-reordering");
+      dragTargetRef.current = null;
+      setDragFrom(null);
+      setDragTarget(null);
+    };
+
+    window.addEventListener("pointermove", move, { passive: false });
+    window.addEventListener("pointerup", end);
+    window.addEventListener("pointercancel", cancel);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", end);
+      window.removeEventListener("pointercancel", cancel);
+      stopScroll();
+      document.body.classList.remove("is-reordering");
+    };
+  }, []);
+
+  const startPress = (e: React.PointerEvent, i: number) => {
+    if (e.button !== 0) return;
+    const target = e.target as HTMLElement;
+    if (target.closest("input, button, .row__notes")) return;
+    pressRef.current = {
+      from: i,
+      x: e.clientX,
+      y: e.clientY,
+      pointerId: e.pointerId,
+      active: false,
+    };
   };
 
   return (
@@ -265,11 +384,6 @@ export default function Sidebar(props: SidebarProps) {
               data-sid={row.sid ?? ""}
               data-pos={row.pos}
               style={{ paddingLeft: 6 + row.depth * 12 }}
-              onDragOver={(e) => overSection(e, row)}
-              onDrop={(e) => {
-                e.preventDefault();
-                commitDrop();
-              }}
               onContextMenu={(e) => {
                 if (!row.sid) return;
                 e.preventDefault();
@@ -311,7 +425,7 @@ export default function Sidebar(props: SidebarProps) {
                   !dropTarget.below
                   ? "is-dragover"
                   : "",
-                dragFrom.current === row.i ? "is-dragging" : "",
+                dragFrom === row.i ? "is-dragging" : "",
                 props.agentTouched?.has(row.page.file) ? "is-agent" : "",
               ]
                 .filter(Boolean)
@@ -319,8 +433,14 @@ export default function Sidebar(props: SidebarProps) {
               style={{ paddingLeft: 9 + row.depth * 10 }}
               data-drop-kind="page"
               data-i={row.i}
-              draggable={editing !== row.page.file}
-              onClick={() => onSelect(row.i)}
+              onPointerDown={(e) => startPress(e, row.i)}
+              onClick={() => {
+                if (suppressClickRef.current) {
+                  suppressClickRef.current = false;
+                  return;
+                }
+                onSelect(row.i);
+              }}
               onDoubleClick={() => startEdit(row.page)}
               onContextMenu={(e) => {
                 e.preventDefault();
@@ -331,20 +451,6 @@ export default function Sidebar(props: SidebarProps) {
                   page: row.page,
                   i: row.i,
                 });
-              }}
-              onDragStart={(e) => {
-                dragFrom.current = row.i;
-                e.dataTransfer.effectAllowed = "move";
-                e.dataTransfer.setData("text/plain", String(row.i));
-              }}
-              onDragOver={(e) => overRow(e, row.i)}
-              onDrop={(e) => {
-                e.preventDefault();
-                commitDrop();
-              }}
-              onDragEnd={() => {
-                dragFrom.current = null;
-                setDragTarget(null);
               }}
             >
               {pageNumbers && (

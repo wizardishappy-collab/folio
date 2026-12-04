@@ -18,6 +18,11 @@
       "title": "产品"
     },
     {
+      "id": "sec-mx92nuvi-swipx",
+      "title": "艾弗森",
+      "parent": "product"
+    },
+    {
       "id": "tech",
       "title": "技术"
     }
@@ -52,6 +57,12 @@
       "file": "pages/05-editor.html",
       "title": "内置编辑器",
       "section": "product"
+    },
+    {
+      "id": "3cc9004747f143b8bb9dece1c70a6116",
+      "file": "pages/pb4128f66.html",
+      "title": "阿斯蒂芬",
+      "section": "tech"
     },
     {
       "id": "p6",
