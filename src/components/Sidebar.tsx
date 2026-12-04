@@ -12,6 +12,7 @@ export interface SidebarProps {
   index: number;
   pageNumbers: boolean;
   insertTarget: InsertTarget | null;
+  dropOver?: boolean;
   agentTouched?: ReadonlySet<string>;
   onSelect: (i: number) => void;
   onRename: (file: string, title: string) => Promise<void>;
@@ -224,7 +225,7 @@ export default function Sidebar(props: SidebarProps) {
   };
 
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar${props.dropOver ? " is-drop-zone" : ""}`}>
       <div className="sidebar__head">
         <span className="sidebar__title">{t("toc")}</span>
         <button

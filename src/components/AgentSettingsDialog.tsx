@@ -5,6 +5,7 @@ import type { AgentSettings } from "../lib/agentSettings";
 export interface AgentSettingsDialogProps {
   settings: AgentSettings;
   mcpUrl: string | null;
+  version?: string;
   onSave: (s: AgentSettings) => void;
   onClose: () => void;
 }
@@ -75,15 +76,28 @@ export default function AgentSettingsDialog(p: AgentSettingsDialogProps) {
         </div>
 
         {draft.mode === "opencode" ? (
-          <div className="agent-set__field">
-            <label>{t("agentOcUrl")}</label>
-            <input
-              className="agent-set__input"
-              placeholder={t("agentOcUrlPh")}
-              value={draft.opencodeUrl}
-              onChange={(e) => set("opencodeUrl", e.target.value)}
-            />
-          </div>
+          <>
+            <div className="agent-set__field">
+              <label>{t("agentOcUrl")}</label>
+              <input
+                className="agent-set__input"
+                placeholder={t("agentOcUrlPh")}
+                value={draft.opencodeUrl}
+                onChange={(e) => set("opencodeUrl", e.target.value)}
+              />
+            </div>
+            <div className="agent-set__field">
+              <label>{t("agentOcPassword")}</label>
+              <input
+                className="agent-set__input"
+                type="password"
+                placeholder={t("agentOcPasswordPh")}
+                value={draft.opencodePassword}
+                onChange={(e) => set("opencodePassword", e.target.value)}
+              />
+              <div className="agent-set__hint">{t("agentOcPasswordHint")}</div>
+            </div>
+          </>
         ) : (
           <>
             <div className="agent-set__field">
@@ -131,6 +145,12 @@ export default function AgentSettingsDialog(p: AgentSettingsDialogProps) {
             </button>
           </div>
           <div className="agent-set__hint">{t("agentMcpHint")}</div>
+        </div>
+
+        <div className="agent-set__foot">
+          <span className="agent-set__version">
+            Folio{p.version ? ` v${p.version}` : ""}
+          </span>
         </div>
 
         <div className="prompt__actions">

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
+import { getVersion } from "@tauri-apps/api/app";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { ask, open as openDialog } from "@tauri-apps/plugin-dialog";
@@ -130,6 +131,8 @@ export default function App() {
   const [savedAt, setSavedAt] = useState<number | null>(null);
   const [toast, setToast] = useState<{ text: string; tone: Tone } | null>(null);
   const [dropHint, setDropHint] = useState<string | null>(null);
+  const [dropOverSidebar, setDropOverSidebar] = useState(false);
+  const [version, setVersion] = useState("");
   const [barHidden, setBarHidden] = useState(false);
   const [promptReq, setPromptReq] = useState<PromptReq | null>(null);
   const [choiceReq, setChoiceReq] = useState<ChoiceReq | null>(null);
@@ -173,6 +176,13 @@ export default function App() {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem(THEME_KEY, theme);
   }, [theme]);
+
+  /* ---------- app version ---------- */
+  useEffect(() => {
+    void getVersion()
+      .then(setVersion)
+      .catch(() => undefined);
+  }, []);
 
   /* ---------- toast ---------- */
   const showToast = useCallback((text: string, tone: Tone = "ok") => {
@@ -857,6 +867,11 @@ export default function App() {
       return { kind: "page", i, below: cy > r.top + r.height / 2 };
     };
 
+    const overSidebarAt = (cx: number, cy: number): boolean => {
+      const el = document.elementFromPoint(cx, cy) as HTMLElement | null;
+      return !!el?.closest(".sidebar");
+    };
+
     const baseHintRef = { current: null as string | null };
 
     void getCurrentWebview()
@@ -868,6 +883,7 @@ export default function App() {
         if (type === "enter" || type === "over") {
           const target = css ? pickTarget(css.x, css.y) : null;
           applyTarget(target);
+          setDropOverSidebar(!!css && overSidebarAt(css.x, css.y));
           if (target) {
             setDropHint(t("dropInto"));
             return;
@@ -897,6 +913,7 @@ export default function App() {
           }
         } else if (type === "drop") {
           setDropHint(null);
+          setDropOverSidebar(false);
           clearTarget();
           baseHintRef.current = null;
           const target = css ? pickTarget(css.x, css.y) : null;
@@ -905,6 +922,7 @@ export default function App() {
           else void handleDropped(e.payload.paths);
         } else {
           setDropHint(null);
+          setDropOverSidebar(false);
           clearTarget();
           baseHintRef.current = null;
         }
@@ -1365,6 +1383,7 @@ export default function App() {
           agent={agent}
           theme={theme}
           pageNumbers={pageNumbers}
+          version={version}
           recents={recentsForBar}
           onMode={(m) => setMode(m)}
           onToggleSidebar={() => setSidebar((v) => !v)}
@@ -1391,6 +1410,7 @@ export default function App() {
             index={index}
             pageNumbers={pageNumbers}
             insertTarget={insertTarget}
+            dropOver={dropOverSidebar}
             agentTouched={agentTouched}
             onSelect={(i) => goto(i)}
             onRename={renamePage}
@@ -1448,6 +1468,7 @@ export default function App() {
           savedAt={savedAt}
           watching={!!deck}
           pageNumbers={pageNumbers}
+          version={version}
           onGoto={(i) => goto(i)}
         />
       )}
@@ -1498,6 +1519,7 @@ export default function App() {
         <AgentSettingsDialog
           settings={agentSettings}
           mcpUrl={base ? `${base}mcp` : null}
+          version={version}
           onSave={(s) => {
             setAgentSettings(s);
             saveAgentSettings(s);
@@ -1519,7 +1541,9 @@ export default function App() {
         />
       )}
 
-      {dropHint && <DropHint label={dropHint} sub={t("dropSub")} />}
+      {dropHint && !dropOverSidebar && (
+        <DropHint label={dropHint} sub={t("dropSub")} />
+      )}
     </div>
   );
 }

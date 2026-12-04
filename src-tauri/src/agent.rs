@@ -1,12 +1,13 @@
 //! Agent bridge: an outbound HTTP proxy (avoids webview CORS/TLS limits)
 //! and lifecycle management for a headless `opencode serve` instance.
 
+use base64::{Engine as _, engine::general_purpose::STANDARD};
 use serde::Serialize;
 use std::io::{BufRead, BufReader};
 use std::process::{Child, Command, Stdio};
 use std::sync::mpsc;
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 #[derive(Serialize)]
 pub struct HttpResp {
@@ -52,19 +53,34 @@ pub fn http_request(
 
 #[tauri::command]
 pub fn agent_http(
+    state: tauri::State<'_, OcState>,
     url: String,
     method: String,
     headers: Option<Vec<(String, String)>>,
     body: Option<String>,
     timeout_ms: Option<u64>,
 ) -> Result<HttpResp, String> {
+    let mut headers = headers.unwrap_or_default();
+    // A server started by us prints a random password on startup; add the
+    // matching Basic auth header automatically so calls from the webview work.
+    if let Some(auth) = state.auth_for(&url)
+        && !headers
+            .iter()
+            .any(|(k, _)| k.eq_ignore_ascii_case("authorization"))
+    {
+        headers.push(("authorization".to_string(), auth));
+    }
     http_request(
         &url,
         &method,
-        &headers.unwrap_or_default(),
+        &headers,
         body.as_deref(),
         timeout_ms.unwrap_or(30_000),
     )
+}
+
+fn auth_header(password: Option<&str>) -> Option<String> {
+    password.map(|pw| format!("Basic {}", STANDARD.encode(format!("opencode:{pw}"))))
 }
 
 /// State of the headless opencode server we manage.
@@ -77,40 +93,69 @@ pub struct OcState {
 struct OcInner {
     child: Option<Child>,
     url: Option<String>,
+    /// v2 `opencode serve` requires auth; it prints this on startup.
+    password: Option<String>,
 }
 
-fn probe(url: &str) -> bool {
-    http_request(&format!("{url}/api/session"), "GET", &[], None, 3_000)
-        .map(|r| r.status == 200)
-        .unwrap_or(false)
+fn probe(url: &str, password: Option<&str>) -> bool {
+    let headers: Vec<(String, String)> = auth_header(password)
+        .map(|v| vec![("authorization".to_string(), v)])
+        .unwrap_or_default();
+    http_request(
+        &format!("{url}/api/session"),
+        "GET",
+        &headers,
+        None,
+        3_000,
+    )
+    .map(|r| r.status == 200)
+    .unwrap_or(false)
 }
 
 impl OcState {
     /// Return a usable opencode base URL, spawning `opencode serve` when
-    /// neither a configured URL nor a shared server on the default port
-    /// is available.
+    /// neither a configured URL nor a healthy shared server is available.
     pub fn ensure(&self) -> Result<String, String> {
         let mut g = self.inner.lock().unwrap();
-        if let Some(url) = &g.url {
-            if probe(url) {
-                return Ok(url.clone());
+        let existing = g.url.clone();
+        if let Some(url) = existing {
+            if probe(&url, g.password.as_deref()) {
+                return Ok(url);
             }
             // stale — drop it and fall through to a fresh spawn
             if let Some(mut c) = g.child.take() {
                 let _ = c.kill();
             }
             g.url = None;
+            g.password = None;
         }
 
-        // Reuse an already-running shared/local server on the default port.
-        let fallback = "http://127.0.0.1:4096".to_string();
-        if probe(&fallback) {
-            g.url = Some(fallback.clone());
-            return Ok(fallback);
+        match spawn_serve(&mut g) {
+            Ok(url) => Ok(url),
+            Err(e) => {
+                // Last resort: a server the user already runs on the default
+                // port (older versions do not require auth).
+                let fallback = "http://127.0.0.1:4096".to_string();
+                if probe(&fallback, None) {
+                    g.url = Some(fallback.clone());
+                    Ok(fallback)
+                } else {
+                    Err(e)
+                }
+            }
         }
+    }
 
-        let url = spawn_serve(&mut g)?;
-        Ok(url)
+    /// Basic auth header for URLs served by the instance we manage.
+    fn auth_for(&self, url: &str) -> Option<String> {
+        let g = self.inner.lock().unwrap();
+        let base = g.url.as_ref()?;
+        let password = g.password.as_ref()?;
+        if url.starts_with(base.as_str()) {
+            auth_header(Some(password))
+        } else {
+            None
+        }
     }
 
     pub fn stop(&self) {
@@ -119,7 +164,13 @@ impl OcState {
             let _ = c.kill();
         }
         g.url = None;
+        g.password = None;
     }
+}
+
+enum OcLine {
+    Url(String),
+    Password(String),
 }
 
 fn spawn_serve(g: &mut OcInner) -> Result<String, String> {
@@ -152,28 +203,60 @@ fn spawn_serve(g: &mut OcInner) -> Result<String, String> {
         *err_buf2.lock().unwrap() = s;
     });
 
-    let (tx, rx) = mpsc::channel::<String>();
+    let (tx, rx) = mpsc::channel::<OcLine>();
     std::thread::spawn(move || {
-        let mut found = false;
         for line in BufReader::new(stdout).lines().map_while(Result::ok) {
-            if !found
-                && let Some(pos) = line.find("listening on ")
-            {
-                let url = line[pos + "listening on ".len()..].trim().to_string();
-                found = true;
-                let _ = tx.send(url);
+            if let Some(pos) = line.find("listening on ") {
+                let _ = tx.send(OcLine::Url(
+                    line[pos + "listening on ".len()..].trim().to_string(),
+                ));
+            } else if let Some(pos) = line.find("server password ") {
+                let _ = tx.send(OcLine::Password(
+                    line[pos + "server password ".len()..].trim().to_string(),
+                ));
             }
         }
     });
 
-    match rx.recv_timeout(Duration::from_secs(20)) {
-        Ok(url) => {
+    let mut url: Option<String> = None;
+    let mut password: Option<String> = None;
+    let deadline = Instant::now() + Duration::from_secs(20);
+    while Instant::now() < deadline {
+        let left = deadline - Instant::now();
+        match rx.recv_timeout(left) {
+            Ok(OcLine::Url(u)) => {
+                url = Some(u);
+                if password.is_some() {
+                    break;
+                }
+                // v2 prints the password right after the listening line;
+                // older versions never do, so don't wait long.
+                if let Ok(OcLine::Password(p)) =
+                    rx.recv_timeout(Duration::from_millis(1_500))
+                {
+                    password = Some(p);
+                }
+                break;
+            }
+            Ok(OcLine::Password(p)) => {
+                password = Some(p);
+                if url.is_some() {
+                    break;
+                }
+            }
+            Err(_) => break,
+        }
+    }
+
+    match url {
+        Some(url) => {
             let url = url.trim_end_matches('/').to_string();
             g.child = Some(child);
             g.url = Some(url.clone());
+            g.password = password;
             Ok(url)
         }
-        Err(_) => {
+        None => {
             let _ = child.kill();
             let tail = err_buf
                 .lock()
@@ -213,4 +296,26 @@ pub fn agent_opencode_status(state: tauri::State<'_, OcState>) -> Option<String>
 pub fn agent_opencode_stop(state: tauri::State<'_, OcState>) -> Result<(), String> {
     state.stop();
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Manual integration check: spawns the real CLI and verifies that the
+    /// parsed credentials authenticate against v2 servers. Run with
+    /// `cargo test spawn_serve_auth -- --ignored`.
+    #[test]
+    #[ignore = "requires the opencode CLI"]
+    fn spawn_serve_auth() {
+        let mut inner = OcInner::default();
+        let base = spawn_serve(&mut inner).expect("spawn opencode serve");
+        assert!(
+            probe(&base, inner.password.as_deref()),
+            "probe failed for {base}"
+        );
+        if let Some(mut child) = inner.child.take() {
+            let _ = child.kill();
+        }
+    }
 }

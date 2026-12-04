@@ -12,6 +12,11 @@ export default defineConfig(() => ({
   //
   // 1. prevent Vite from obscuring rust errors
   clearScreen: false,
+  // 2. `scripts/clean-dist.mjs` clears the output first and tolerates locked
+  //    entries, so Vite itself must not try (and fail) to empty the folder.
+  build: {
+    emptyOutDir: false,
+  },
   // 2. tauri expects a fixed port, fail if that port is not available
   server: {
     port: 1420,

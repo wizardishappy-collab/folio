@@ -1,7 +1,13 @@
 {
   "version": 2,
-  "title": "Folio 介绍",
+  "title": {
+    "zh": "Folio 介绍",
+    "en": "Introducing Folio"
+  },
   "description": "一页 HTML，一次翻页 —— Folio 是什么，以及它如何工作。",
+  "settings": {
+    "showPageNumbers": true
+  },
   "sections": [
     {
       "id": "intro",

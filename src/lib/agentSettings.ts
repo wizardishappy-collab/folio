@@ -6,6 +6,8 @@ export interface AgentSettings {
   mode: AgentMode;
   /** opencode base URL; empty = auto-discover / spawn a local server. */
   opencodeUrl: string;
+  /** Password printed by `opencode serve` (v2 requires Basic auth). */
+  opencodePassword: string;
   /** OpenAI-compatible base URL, e.g. https://api.openai.com/v1 */
   baseUrl: string;
   apiKey: string;
@@ -17,6 +19,7 @@ const KEY = "folio.agent.settings";
 export const defaultAgentSettings: AgentSettings = {
   mode: "opencode",
   opencodeUrl: "",
+  opencodePassword: "",
   baseUrl: "",
   apiKey: "",
   model: "",

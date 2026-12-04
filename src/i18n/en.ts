@@ -184,7 +184,11 @@ export const en: Dict = {
   agentModeOc: "opencode (local CLI)",
   agentModeApi: "Direct API (OpenAI compatible)",
   agentOcUrl: "opencode server URL",
-  agentOcUrlPh: "Empty = discover :4096 or spawn a local server",
+  agentOcUrlPh: "Empty = auto-start the local opencode CLI (no key needed)",
+  agentOcPassword: "Server password (optional)",
+  agentOcPasswordPh: "password printed by a v2 server on startup",
+  agentOcPasswordHint:
+    "Usually leave empty: servers started by Folio authenticate automatically.",
   agentApiBase: "API base URL",
   agentApiBasePh: "https://api.openai.com/v1",
   agentApiKey: "API key",

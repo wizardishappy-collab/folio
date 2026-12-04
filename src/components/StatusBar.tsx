@@ -8,6 +8,7 @@ export interface StatusBarProps {
   savedAt: number | null;
   watching: boolean;
   pageNumbers: boolean;
+  version?: string;
   onGoto: (i: number) => void;
 }
 
@@ -76,6 +77,11 @@ export default function StatusBar(p: StatusBarProps) {
               a: String(p.index + 1).padStart(2, "0"),
               b: String(total).padStart(2, "0"),
             })}
+          </span>
+        )}
+        {p.version && (
+          <span className="mono statusbar__ver" title="Folio">
+            v{p.version}
           </span>
         )}
       </div>

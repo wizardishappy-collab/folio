@@ -174,6 +174,61 @@ export async function runAgent(opts: RunOpts): Promise<RunResult> {
 /* ------------------------------------------------------------------ */
 
 const promptShape = new Map<string, "new" | "legacy">();
+/** User-supplied password for an external opencode server, keyed by base. */
+const ocPasswords = new Map<string, string>();
+
+function applyOcPassword(base: string, password: string): void {
+  const key = base.replace(/\/+$/, "");
+  const pw = password.trim();
+  if (pw) ocPasswords.set(key, pw);
+  else ocPasswords.delete(key);
+}
+
+function basicAuth(base: string): [string, string][] {
+  const pw = ocPasswords.get(base.replace(/\/+$/, ""));
+  if (!pw) return [];
+  // btoa handles the ASCII passwords printed by `opencode serve`; fall back
+  // to UTF-8 safe encoding for anything else.
+  const raw = `opencode:${pw}`;
+  let encoded: string;
+  try {
+    encoded = btoa(raw);
+  } catch {
+    encoded = btoa(
+      Array.from(new TextEncoder().encode(raw), (b) =>
+        String.fromCharCode(b),
+      ).join(""),
+    );
+  }
+  return [["authorization", `Basic ${encoded}`]];
+}
+
+/** Turn a failed opencode response into an actionable message. */
+function ocError(
+  action: string,
+  status: number,
+  body: string,
+  lang: "zh" | "en",
+): string {
+  const raw = `${status}${body ? ` ${body}` : ""}`;
+  const zh = lang === "zh";
+  if (status === 401 || status === 403) {
+    return zh
+      ? "opencode 需要认证（v2 服务会给随机口令）。请重启 Folio 让它自动启动服务，或在设置中填写 opencode 密码。"
+      : "opencode requires authentication (v2 servers print a random password). Restart Folio so it can start its own server, or fill in the password in settings.";
+  }
+  if (/no such table|SQLiteError|database/i.test(body)) {
+    return zh
+      ? `opencode 数据库异常（${raw}）。请重启 opencode 服务后重试，或改用「直连 API」模式。`
+      : `opencode database error (${raw}). Restart the opencode service, or switch to direct API mode.`;
+  }
+  if (/model.*unavailable|unavailable.*model|no model/i.test(body)) {
+    return zh
+      ? `模型不可用（${raw}）。请在 opencode 配置里选择一个可用模型。`
+      : `Model is unavailable (${raw}). Pick an available model in your opencode config.`;
+  }
+  return `${action}: ${raw}`;
+}
 
 async function ocHttp(
   base: string,
@@ -183,10 +238,14 @@ async function ocHttp(
   timeoutMs = 30_000,
 ): Promise<api.AgentHttpResp> {
   const url = base.replace(/\/+$/, "") + path;
+  const headers: [string, string][] = [
+    ["content-type", "application/json"],
+    ...basicAuth(base),
+  ];
   return api.agentHttp({
     url,
     method,
-    headers: [["content-type", "application/json"]],
+    headers,
     body: body === undefined ? undefined : JSON.stringify(body),
     timeoutMs,
   });
@@ -195,13 +254,21 @@ async function ocHttp(
 async function ocCreateSession(
   base: string,
   deckRoot: string,
+  lang: "zh" | "en",
 ): Promise<string> {
   const resp = await ocHttp(base, "POST", "/api/session", {
     location: { directory: toFsPath(deckRoot) },
     permissions: [{ action: "*", resource: "*", effect: "allow" }],
   });
   if (resp.status !== 200) {
-    throw new Error(`opencode session create failed: ${resp.status} ${resp.body}`);
+    throw new Error(
+      ocError(
+        lang === "zh" ? "opencode 建会话失败" : "opencode session create failed",
+        resp.status,
+        resp.body,
+        lang,
+      ),
+    );
   }
   const data = JSON.parse(resp.body) as { data?: { id?: string } };
   const id = data.data?.id;
@@ -219,11 +286,12 @@ async function ocPrompt(
   base: string,
   sid: string,
   text: string,
+  lang: "zh" | "en",
 ): Promise<void> {
   const cached = promptShape.get(base) ?? "new";
   const shapes: ("new" | "legacy")[] =
     cached === "new" ? ["new", "legacy"] : ["legacy", "new"];
-  let lastErr = "";
+  let last = { status: 0, body: "" };
   for (const shape of shapes) {
     const payload =
       shape === "new" ? { text } : { prompt: { text } };
@@ -237,11 +305,18 @@ async function ocPrompt(
       promptShape.set(base, shape);
       return;
     }
-    lastErr = `${resp.status} ${resp.body}`;
+    last = { status: resp.status, body: resp.body };
     // Only shape-compat falls back on client errors; anything else is fatal.
     if (resp.status < 400 || resp.status >= 500) break;
   }
-  throw new Error(`opencode prompt failed: ${lastErr}`);
+  throw new Error(
+    ocError(
+      lang === "zh" ? "opencode 发送失败" : "opencode prompt failed",
+      last.status,
+      last.body,
+      lang,
+    ),
+  );
 }
 
 async function ocWait(
@@ -315,6 +390,7 @@ async function runOpencode(
   opts.onStatus("opencode");
   const base =
     settings.opencodeUrl.trim() || (await api.opencodeStart());
+  applyOcPassword(base, settings.opencodePassword);
 
   const root = deck.root;
   const sessions = loadOcSessions();
@@ -330,7 +406,7 @@ async function runOpencode(
     }
   }
   if (!sid) {
-    sid = await ocCreateSession(base, root);
+    sid = await ocCreateSession(base, root, lang);
     sessions[root] = sid;
     saveOcSessions(sessions);
     isFirst = true;
@@ -342,7 +418,7 @@ async function runOpencode(
     text = `${sys}\n\n---\nUser request: ${opts.userText}`;
   }
 
-  await ocPrompt(base, sid, text);
+  await ocPrompt(base, sid, text, lang);
   opts.onStatus("waiting");
   await ocWait(base, sid, signal);
 
@@ -352,7 +428,14 @@ async function runOpencode(
     `/api/session/${sid}/message?order=desc&limit=8`,
   );
   if (resp.status !== 200) {
-    throw new Error(`opencode messages failed: ${resp.status}`);
+    throw new Error(
+      ocError(
+        lang === "zh" ? "opencode 读取消息失败" : "opencode messages failed",
+        resp.status,
+        resp.body,
+        lang,
+      ),
+    );
   }
   const data = JSON.parse(resp.body) as {
     data?: Array<Record<string, unknown>>;
@@ -837,6 +920,7 @@ export async function transformText(opts: TransformOpts): Promise<string> {
 
   if (settings.mode === "opencode") {
     const base = settings.opencodeUrl.trim() || (await api.opencodeStart());
+    applyOcPassword(base, settings.opencodePassword);
     const map = loadSessionMap(XF_SESSION_KEY);
     let sid: string | undefined = map[opts.root];
     if (sid) {
@@ -846,11 +930,11 @@ export async function transformText(opts: TransformOpts): Promise<string> {
       if (!check || check.status !== 200) sid = undefined;
     }
     if (!sid) {
-      sid = await ocCreateSession(base, opts.root);
+      sid = await ocCreateSession(base, opts.root, lang);
       map[opts.root] = sid;
       saveSessionMap(XF_SESSION_KEY, map);
     }
-    await ocPrompt(base, sid, user);
+    await ocPrompt(base, sid, user, lang);
     await ocWait(base, sid, signal);
     const resp = await ocHttp(
       base,
@@ -858,7 +942,14 @@ export async function transformText(opts: TransformOpts): Promise<string> {
       `/api/session/${sid}/message?order=desc&limit=6`,
     );
     if (resp.status !== 200) {
-      throw new Error(`opencode messages failed: ${resp.status}`);
+      throw new Error(
+        ocError(
+          lang === "zh" ? "opencode 读取结果失败" : "opencode messages failed",
+          resp.status,
+          resp.body,
+          lang,
+        ),
+      );
     }
     const data = JSON.parse(resp.body) as {
       data?: Array<Record<string, unknown>>;
