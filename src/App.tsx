@@ -1440,7 +1440,6 @@ export default function App() {
             onSelect={(i) => goto(i)}
             onRename={renamePage}
             onMove={movePage}
-            onInsertTarget={applyTarget}
             onCreate={createPage}
             onCreateSubSection={createSubSection}
             onDelete={(p) => void removePage(p)}

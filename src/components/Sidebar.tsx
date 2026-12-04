@@ -17,7 +17,6 @@ export interface SidebarProps {
   onSelect: (i: number) => void;
   onRename: (file: string, title: string) => Promise<void>;
   onMove: (from: number, to: number, section: string | null) => void;
-  onInsertTarget: (t: InsertTarget | null) => void;
   onCreate: (after: number) => void;
   onCreateSubSection: (parentId: string) => void;
   onDelete: (page: PageEntry) => void;
@@ -51,6 +50,10 @@ export default function Sidebar(props: SidebarProps) {
   const [menu, setMenu] = useState<MenuState | null>(null);
   const dragFrom = useRef<number | null>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
+  /** Local drop target for dragging existing pages; independent of the
+   *  App-level state used for external file drops, so the two never collide. */
+  const [dragTarget, setDragTarget] = useState<InsertTarget | null>(null);
+  const dropTarget = dragTarget ?? insertTarget;
 
   const sectionById = new Map(sections.map((s) => [s.id, s]));
   const chainOf = (id: string): Section[] => {
@@ -183,9 +186,9 @@ export default function Sidebar(props: SidebarProps) {
 
   const commitDrop = () => {
     const from = dragFrom.current;
-    const target = insertTarget;
+    const target = dropTarget;
     dragFrom.current = null;
-    props.onInsertTarget(null);
+    setDragTarget(null);
     if (from == null || !target) return;
     if (from >= pages.length) return;
 
@@ -210,13 +213,13 @@ export default function Sidebar(props: SidebarProps) {
     e.dataTransfer.dropEffect = "move";
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
     const below = e.clientY > r.top + r.height / 2;
-    props.onInsertTarget({ kind: "page", i, below });
+    setDragTarget({ kind: "page", i, below });
   };
 
   const overSection = (e: React.DragEvent, row: Extract<Row, { kind: "section" }>) => {
     e.preventDefault();
     e.dataTransfer.dropEffect = "move";
-    props.onInsertTarget({
+    setDragTarget({
       kind: "section",
       key: row.key,
       sid: row.sid ?? null,
@@ -251,8 +254,8 @@ export default function Sidebar(props: SidebarProps) {
           row.kind === "section" ? (
             <div
               className={`section-label${
-                insertTarget?.kind === "section" &&
-                insertTarget.key === row.key
+                dropTarget?.kind === "section" &&
+                dropTarget.key === row.key
                   ? " is-dragover"
                   : ""
               }`}
@@ -298,14 +301,14 @@ export default function Sidebar(props: SidebarProps) {
               className={[
                 "row",
                 row.i === index ? "is-active" : "",
-                insertTarget?.kind === "page" &&
-                  insertTarget.i === row.i &&
-                  insertTarget.below
+                dropTarget?.kind === "page" &&
+                  dropTarget.i === row.i &&
+                  dropTarget.below
                   ? "is-dragover-below"
                   : "",
-                insertTarget?.kind === "page" &&
-                  insertTarget.i === row.i &&
-                  !insertTarget.below
+                dropTarget?.kind === "page" &&
+                  dropTarget.i === row.i &&
+                  !dropTarget.below
                   ? "is-dragover"
                   : "",
                 dragFrom.current === row.i ? "is-dragging" : "",
@@ -341,7 +344,7 @@ export default function Sidebar(props: SidebarProps) {
               }}
               onDragEnd={() => {
                 dragFrom.current = null;
-                props.onInsertTarget(null);
+                setDragTarget(null);
               }}
             >
               {pageNumbers && (
