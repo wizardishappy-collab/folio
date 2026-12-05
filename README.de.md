@@ -43,6 +43,7 @@ Die meisten Präsentationsprogramme speichern deine Arbeit in einem proprietäre
 - **KI-native.** Das Deck ist Text auf der Festplatte, also kann ein Agent es lesen und direkt umschreiben.
 - **Lokal und privat.** Kein Konto, keine Cloud, kein Abo, keine Telemetrie.
 - **Schnell.** Tauri 2 + Rust + System-WebView. Kleines Binary, sofortiger Start.
+- **Lokalisiert.** Oberfläche auf English, 中文, Français, Deutsch und Español — umschaltbar im Einstellungsmenü.
 
 ### Folio im Vergleich
 
@@ -90,6 +91,7 @@ Die meisten Präsentationsprogramme speichern deine Arbeit in einem proprietäre
 
 - Integrierter **CodeMirror 6**-Editor (`E`).
 - `Ctrl+S` speichert und lädt sofort neu.
+- **Bilder einfügen** — direkt in eine Folie einfügen: sie werden unter `assets/` gespeichert und an der Cursorposition eingefügt.
 - **Auswahl-KI**: Text markieren und polieren, umschreiben oder übersetzen lassen.
 - Sprechernotizen direkt neben der Folie bearbeiten.
 - Die App überwacht den Ordner — Änderungen aus VS Code oder von einer KI erscheinen sofort.
@@ -113,8 +115,10 @@ Die URL steht unter **Agent-Einstellungen → MCP-Endpunkt**.
 
 ### Exportieren und teilen
 
-- **PDF exportieren** — öffnet eine druckfertige Ansicht; über den Systemdialog als PDF speichern.
+- **PDF exportieren** — öffnet eine druckfertige Ansicht und löst automatisch den System-Druckdialog aus; „Als PDF speichern" wählen.
 - **ZIP exportieren** — packt `deck.json`, Seiten und Assets in ein Archiv.
+- **Portabel** — das ganze Deck ist ein Ordner; kopieren, zippen, committen, verschicken.
+- **Auto-Update** — installierte Builds prüfen GitHub Releases und aktualisieren sich selbst.
 
 ### Lokal und sicher
 
@@ -154,7 +158,7 @@ npm run tauri dev
 
 ### Demo ausprobieren
 
-Das Repository enthält zwei fertige Decks: [`showcase/`](showcase) — ein 8-seitiges englisches Deck über Folio (das aus dem Video) — und [`example-deck/`](example-deck), die ursprüngliche chinesische Version. In der App öffnen oder den Ordner ins Fenster ziehen.
+Das Repository enthält zwei fertige Decks: [`showcase/`](showcase) — ein 8-seitiges englisches Deck über Folio (das aus dem Video) — und [`example-deck/`](example-deck), die ursprüngliche chinesische Version. In der App öffnen oder den Ordner ins Fenster ziehen. Für den Start von null: **Neue Präsentation** drücken — Folio erstellt ein dreiseitiges Starter-Deck (Titelseite, Ideen, nächste Schritte) im gewählten Ordner.
 
 ## Deck-Format
 
@@ -179,6 +183,8 @@ Ohne `deck.json` durchsucht Folio den Ordner nach HTML-Dateien. Assets (Bilder, 
 | `T` / `E` / `A` | Verzeichnis / Editor / Agent |
 | `Ctrl+K` | Befehlspalette |
 | `Ctrl+O` / `Ctrl+S` | Ordner öffnen / speichern |
+| `Ctrl+Z` / `Ctrl+Shift+Z` | Rückgängig / Wiederholen (Editor) |
+| `Ctrl+F` | Suchen und Ersetzen (Editor) |
 | `Shift+N` | Sprechernotizen |
 | `L` / `Z` | Laser / Zoom |
 | `?` / `Esc` | Hilfe / beenden |

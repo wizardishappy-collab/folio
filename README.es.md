@@ -43,6 +43,7 @@ La mayoría de herramientas guardan tu trabajo en un binario propietario. Folio 
 - **Nativo para IA.** La baraja es texto en disco, así que un agente puede leerla y reescribirla directamente.
 - **Local y privado.** Sin cuenta, sin nube, sin suscripción, sin telemetría.
 - **Rápido.** Tauri 2 + Rust + el WebView del sistema. Binario pequeño, arranque instantáneo.
+- **Localizado.** Interfaz en English, 中文, Français, Deutsch y Español — cámbiala desde el menú de ajustes.
 
 ### Folio frente a las alternativas
 
@@ -90,6 +91,7 @@ La mayoría de herramientas guardan tu trabajo en un binario propietario. Folio 
 
 - Editor **CodeMirror 6** integrado (`E`).
 - `Ctrl+S` guarda y recarga al instante.
+- **Pega imágenes** directamente en una diapositiva — se guardan en `assets/` y se insertan en el cursor.
 - **IA sobre selección**: selecciona texto y pide pulir, reescribir o traducir.
 - Edita las notas del orador junto a la página.
 - La app vigila la carpeta: los cambios de VS Code o de una IA aparecen al momento.
@@ -113,8 +115,10 @@ La URL aparece en **Ajustes del agente → Endpoint MCP**.
 
 ### Exportar y compartir
 
-- **Exportar PDF** — abre una vista lista para imprimir; guarda como PDF desde el diálogo del sistema.
+- **Exportar PDF** — abre una vista lista para imprimir y lanza el diálogo de impresión del sistema; elige "Guardar como PDF".
 - **Exportar ZIP** — empaqueta `deck.json`, páginas y recursos en un archivo.
+- **Portable por diseño** — toda la baraja es una carpeta; cópiala, comprímela, envíala.
+- **Actualización automática** — las builds instaladas comprueban GitHub Releases y se actualizan en el sitio.
 
 ### Local y seguro
 
@@ -154,7 +158,7 @@ npm run tauri dev
 
 ### Prueba la demo
 
-El repositorio incluye dos barajas listas para presentar: [`showcase/`](showcase), una baraja de 8 páginas en inglés sobre Folio (la del vídeo), y [`example-deck/`](example-deck), la versión original en chino. Ábrela desde la app o arrástrala a la ventana.
+El repositorio incluye dos barajas listas para presentar: [`showcase/`](showcase), una baraja de 8 páginas en inglés sobre Folio (la del vídeo), y [`example-deck/`](example-deck), la versión original en chino. Ábrela desde la app o arrástrala a la ventana. Para empezar de cero, pulsa **Nueva presentación** — Folio crea una baraja inicial de tres diapositivas (portada, ideas, siguientes pasos) en la carpeta que elijas.
 
 ## Formato de la baraja
 
@@ -179,6 +183,8 @@ Sin `deck.json`, Folio escanea la carpeta en busca de HTML. Los recursos (imáge
 | `T` / `E` / `A` | Índice / editor / agente |
 | `Ctrl+K` | Paleta de comandos |
 | `Ctrl+O` / `Ctrl+S` | Abrir carpeta / guardar |
+| `Ctrl+Z` / `Ctrl+Shift+Z` | Deshacer / rehacer (editor) |
+| `Ctrl+F` | Buscar y reemplazar (editor) |
 | `Shift+N` | Notas del orador |
 | `L` / `Z` | Láser / zoom |
 | `?` / `Esc` | Ayuda / salir |

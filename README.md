@@ -44,6 +44,7 @@ Most presentation tools store your work in a proprietary binary. Folio stores it
 - **AI-native.** The deck is just text on disk, so an AI agent can read and rewrite it directly.
 - **Local & private.** No account, no cloud, no subscription, no telemetry.
 - **Fast.** Tauri 2 + Rust + the system WebView. Small binary, instant startup.
+- **Localized.** UI in English, 中文, Français, Deutsch, and Español — switch from the settings menu.
 
 ### Folio vs. the usual suspects
 
