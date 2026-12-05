@@ -6,6 +6,7 @@ export interface EmptyStateProps {
   example: string | null;
   onOpenFolder: () => void;
   onOpenPath: (path: string) => void;
+  onNewDeck: () => void;
 }
 
 export default function EmptyState(p: EmptyStateProps) {
@@ -19,6 +20,9 @@ export default function EmptyState(p: EmptyStateProps) {
         <div className="empty__actions">
           <button className="lbtn lbtn--primary" onClick={p.onOpenFolder}>
             {t("openFolderBtn")}
+          </button>
+          <button className="lbtn" onClick={p.onNewDeck}>
+            {t("newDeck")}
           </button>
           {p.example && (
             <button className="lbtn" onClick={() => p.onOpenPath(p.example!)}>

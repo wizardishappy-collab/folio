@@ -41,6 +41,7 @@ pub fn run() {
             commands::page_mtimes,
             commands::export_zip,
             commands::save_asset,
+            commands::create_deck,
             agent::agent_http,
             agent::agent_opencode_start,
             agent::agent_opencode_status,

@@ -191,7 +191,7 @@ The repository includes two ready-to-present decks:
 - [`showcase/`](showcase) — an 8-slide English pitch deck for Folio (the one in the video above).
 - [`example-deck/`](example-deck) — the original Chinese walkthrough.
 
-Launch the app, click the title, and open either folder. Or drag the folder onto the window.
+Launch the app, click the title, and open either folder. Or drag the folder onto the window. To start from scratch, press **New deck** — Folio creates a three-slide starter deck (cover, ideas, next steps) in a folder you choose.
 
 ## Deck format
 
@@ -234,6 +234,8 @@ my-talk/
 | `T` / `E` / `A` | Toggle TOC / editor / agent |
 | `Ctrl+K` | Command palette |
 | `Ctrl+O` / `Ctrl+S` | Open folder / save |
+| `Ctrl+Z` / `Ctrl+Shift+Z` | Undo / redo (in the editor) |
+| `Ctrl+F` | Find & replace (in the editor) |
 | `Shift+N` | Speaker notes (present mode) |
 | `L` / `Z` | Laser pointer / zoom (present mode) |
 | `N` | Toggle page numbers |

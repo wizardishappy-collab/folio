@@ -47,6 +47,9 @@ export const exportZip = (dest: string) => invoke<number>("export_zip", { dest }
 export const saveAsset = (name: string, data: string) =>
   invoke<string>("save_asset", { name, data });
 
+/** Create a starter deck inside `parent`; returns the new deck folder path. */
+export const createDeck = (parent: string) => invoke<string>("create_deck", { parent });
+
 export const findExampleDeck = (lang: string) =>
   invoke<string | null>("find_example_deck", { lang });
 

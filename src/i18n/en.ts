@@ -65,6 +65,7 @@ export const en: Dict = {
   emptyDesc:
     "Each HTML file in the folder becomes a slide; deck.json is optional and stores structure and order.",
   openFolderBtn: "Open folder",
+  newDeck: "New deck",
   viewExample: "View example",
   recentLabel: "Recent",
 
@@ -75,6 +76,7 @@ export const en: Dict = {
   newPageLabel: "Page title",
   newPagePh: "e.g. Market overview",
   pickFolderTitle: "Choose a presentation folder",
+  newDeckTitle: "Choose a folder for the new deck",
   deleteTitle: "Delete page",
   deleteMsg: "Delete “{t}”? The file moves to the recycle bin.",
   deleteOk: "Delete",

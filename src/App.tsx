@@ -263,6 +263,21 @@ export default function App() {
     }
   }, [openDeck, showToast, t]);
 
+  const newDeck = useCallback(async () => {
+    try {
+      const dir = await openDialog({
+        directory: true,
+        multiple: false,
+        title: t("newDeckTitle"),
+      });
+      if (typeof dir !== "string" || !dir) return;
+      const created = await api.createDeck(dir);
+      await openDeck(created);
+    } catch (e) {
+      showToast(String(e), "bad");
+    }
+  }, [openDeck, showToast, t]);
+
   const bumpRev = useCallback((file: string) => {
     setRevs((r) => ({ ...r, [file]: (r[file] ?? 0) + 1 }));
   }, []);
@@ -1376,6 +1391,7 @@ export default function App() {
       recents={recents}
       example={example}
       onOpenFolder={() => void pickFolder()}
+      onNewDeck={() => void newDeck()}
       onOpenPath={(p) => void openDeck(p)}
     />
   );

@@ -391,6 +391,174 @@ pub fn export_zip(state: State<'_, AppState>, dest: String) -> Result<usize, Str
     crate::ziputil::write_zip(&root, &target).map_err(|e| format!("导出失败: {e}"))
 }
 
+/// Files written into a freshly created deck folder.
+const STARTER_THEME: &str = r#"/* Starter deck — shared theme */
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: #f6f7fb;
+  color: #1b2233;
+  font-family: "Segoe UI", Inter, "Helvetica Neue", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+.slide {
+  position: relative; height: 100%;
+  padding: 6vh 6vw 5vh;
+  display: flex; flex-direction: column; justify-content: center;
+  overflow: hidden;
+}
+.kicker {
+  font-size: clamp(11px, .82vw, 15px);
+  font-weight: 700; letter-spacing: .22em; text-transform: uppercase;
+  color: #4f6ef7; margin-bottom: 2.4vh;
+}
+h1 {
+  margin: 0 0 3vh;
+  font-size: clamp(32px, 4.6vw, 74px);
+  line-height: 1.06; letter-spacing: -.02em; font-weight: 720;
+}
+.lead {
+  margin: 0; max-width: 56ch;
+  font-size: clamp(14px, 1.35vw, 23px); line-height: 1.6; color: #4a5468;
+}
+.grid { display: grid; gap: 1.4vw; }
+.g3 { grid-template-columns: repeat(3, 1fr); }
+.card {
+  border: 1px solid #e3e7f0; border-radius: 16px; background: #fff;
+  padding: 1.7vw; box-shadow: 0 14px 34px rgba(20, 30, 60, .06);
+}
+.card h3 { margin: 0 0 .6em; font-size: clamp(15px, 1.2vw, 22px); letter-spacing: -.01em; }
+.card p { margin: 0; color: #5a6478; line-height: 1.55; font-size: clamp(13px, .98vw, 18px); }
+.rows { display: flex; flex-direction: column; gap: 2.2vh; }
+.row { display: flex; gap: 1vw; align-items: flex-start; font-size: clamp(15px, 1.3vw, 24px); color: #2a3346; }
+.row .n {
+  flex: none; width: 1.9em; height: 1.9em; display: grid; place-items: center;
+  border-radius: 50%; background: #4f6ef7; color: #fff; font-weight: 700; font-size: .78em;
+}
+.chips { display: flex; flex-wrap: wrap; gap: .6em; margin-top: 3.4vh; }
+.chip {
+  padding: .5em .95em; border-radius: 999px;
+  font-size: clamp(11px, .82vw, 15px); font-weight: 600; color: #4f5b75;
+  border: 1px solid #dfe4ef; background: #fff;
+}
+.foot {
+  position: absolute; left: 6vw; right: 6vw; bottom: 3.6vh;
+  display: flex; justify-content: space-between; color: #9aa2b4;
+  font-size: clamp(10px, .74vw, 13px); letter-spacing: .03em;
+}
+"#;
+
+const STARTER_PAGES: [(&str, &str); 3] = [
+    (
+        "pages/01-cover.html",
+        r#"<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="../theme.css" />
+</head>
+<body>
+<section class="slide">
+  <div class="kicker">Your title</div>
+  <h1>Say something<br>worth remembering.</h1>
+  <p class="lead">Replace this text with your opening. Keep it short, concrete, and about the audience.</p>
+  <div class="chips">
+    <span class="chip">One idea</span>
+    <span class="chip">Per slide</span>
+    <span class="chip">No paragraphs</span>
+  </div>
+  <div class="foot"><span><b>Your deck</b></span><span>01 / 03</span></div>
+</section>
+</body>
+</html>
+"#,
+    ),
+    (
+        "pages/02-ideas.html",
+        r#"<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="../theme.css" />
+</head>
+<body>
+<section class="slide">
+  <div class="kicker">Ideas</div>
+  <h1>Three things to say.</h1>
+  <div class="grid g3">
+    <div class="card"><h3>First</h3><p>The strongest point goes first. Make it bold and self-contained.</p></div>
+    <div class="card"><h3>Second</h3><p>Back it up with a number, a story, or a before-and-after.</p></div>
+    <div class="card"><h3>Third</h3><p>Close the loop and point to what happens next.</p></div>
+  </div>
+  <div class="foot"><span><b>Your deck</b></span><span>02 / 03</span></div>
+</section>
+</body>
+</html>
+"#,
+    ),
+    (
+        "pages/03-next.html",
+        r#"<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="../theme.css" />
+</head>
+<body>
+<section class="slide">
+  <div class="kicker">Next steps</div>
+  <h1>What happens next.</h1>
+  <div class="rows">
+    <div class="row"><span class="n">1</span><span>Pick the one action you want the audience to take.</span></div>
+    <div class="row"><span class="n">2</span><span>Write it down here, then trim it until it fits in one line.</span></div>
+    <div class="row"><span class="n">3</span><span>Add your name, a link, or where to find you.</span></div>
+  </div>
+  <div class="foot"><span><b>Your deck</b></span><span>03 / 03</span></div>
+</section>
+</body>
+</html>
+"#,
+    ),
+];
+
+const STARTER_MANIFEST: &str = r#"{
+  "version": 2,
+  "title": "My Deck",
+  "description": "",
+  "sections": [
+    { "id": "main", "title": "Main" }
+  ],
+  "pages": [
+    { "id": "p1", "file": "pages/01-cover.html", "title": "Cover", "section": "main" },
+    { "id": "p2", "file": "pages/02-ideas.html", "title": "Ideas", "section": "main" },
+    { "id": "p3", "file": "pages/03-next.html", "title": "Next steps", "section": "main" }
+  ]
+}
+"#;
+
+/// Create a starter deck inside `parent` and return its folder path.
+#[tauri::command]
+pub fn create_deck(parent: String) -> Result<String, String> {
+    let parent = PathBuf::from(parent.trim());
+    if !parent.is_dir() {
+        return Err("目标文件夹不存在".into());
+    }
+    let mut root = parent.join("My Deck");
+    let mut n = 1;
+    while root.exists() {
+        root = parent.join(format!("My Deck {n}"));
+        n += 1;
+    }
+    fs::create_dir_all(root.join("pages")).map_err(|e| format!("创建文件夹失败: {e}"))?;
+    fs::write(root.join("theme.css"), STARTER_THEME).map_err(|e| format!("写入失败: {e}"))?;
+    for (rel, content) in STARTER_PAGES {
+        fs::write(root.join(rel), content).map_err(|e| format!("写入失败: {e}"))?;
+    }
+    fs::write(root.join(deck::MANIFEST_FILE), STARTER_MANIFEST).map_err(|e| format!("写入失败: {e}"))?;
+    Ok(root.to_string_lossy().replace('\\', "/"))
+}
+
 /// Save a pasted image into `<deck>/assets/` and return its deck-relative path.
 #[tauri::command]
 pub fn save_asset(
@@ -437,4 +605,29 @@ pub fn save_asset(
     fs::write(&abs, bytes).map_err(|e| format!("写入图片失败: {e}"))?;
     state.watch.mark_write(&abs);
     deck::relativize(&root, &abs).ok_or_else(|| "路径计算失败".into())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn creates_starter_deck() {
+        let dir = std::env::temp_dir().join(format!("folio-newdeck-{}", uuid::Uuid::new_v4()));
+        fs::create_dir_all(&dir).unwrap();
+        let root = create_deck(dir.to_string_lossy().to_string()).unwrap();
+        let root = PathBuf::from(&root);
+        assert!(root.join("deck.json").is_file());
+        assert!(root.join("theme.css").is_file());
+        assert!(root.join("pages/01-cover.html").is_file());
+        assert!(root.join("pages/02-ideas.html").is_file());
+        assert!(root.join("pages/03-next.html").is_file());
+        let raw = fs::read_to_string(root.join("deck.json")).unwrap();
+        assert!(raw.contains("My Deck"));
+        let (m, existed) = crate::deck::load_manifest(&root).unwrap();
+        assert!(existed);
+        assert_eq!(m.pages.len(), 3);
+        let _ = fs::remove_dir_all(&root);
+        let _ = fs::remove_dir_all(&dir);
+    }
 }

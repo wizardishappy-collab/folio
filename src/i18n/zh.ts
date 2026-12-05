@@ -62,6 +62,7 @@ export const zh = {
   emptyTitle: "把演示文稿文件夹拖进来",
   emptyDesc: "文件夹中的每个 HTML 都是一张幻灯片；deck.json 可选，用于保存目录结构与顺序。",
   openFolderBtn: "打开文件夹",
+  newDeck: "新建演示文稿",
   viewExample: "查看示例",
   recentLabel: "最近打开",
 
@@ -72,6 +73,7 @@ export const zh = {
   newPageLabel: "页面标题",
   newPagePh: "例如：市场概览",
   pickFolderTitle: "选择演示文稿文件夹",
+  newDeckTitle: "选择新建演示文稿的位置",
   deleteTitle: "删除页面",
   deleteMsg: "删除“{t}”？文件将移入回收站。",
   deleteOk: "删除",
