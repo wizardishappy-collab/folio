@@ -136,34 +136,20 @@ jobs:
           test -n "$appimage" && test -n "$appimage_sig"
           test -n "$setup" && test -n "$setup_sig"
 
-          python3 - "$version" "$base" "$appimage" "$appimage_sig" "$setup" "$setup_sig" <<'PY'
-          import json, os, sys
-          from datetime import datetime, timezone
+          jq -n \
+            --arg version "$version" \
+            --arg pub "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --arg sigApp "$(cat "$appimage_sig")" \
+            --arg urlApp "$base/$(basename "$appimage")" \
+            --arg sigExe "$(cat "$setup_sig")" \
+            --arg urlExe "$base/$(basename "$setup")" \
+            '{ version: $version,
+               notes: ("Folio " + $version),
+               pub_date: $pub,
+               platforms: {
+                 "linux-x86_64":   { signature: $sigApp, url: $urlApp },
+                 "windows-x86_64": { signature: $sigExe, url: $urlExe }
+               } }' > latest.json
 
-          version, base, appimage, appimage_sig, setup, setup_sig = sys.argv[1:7]
-
-          def read(p):
-              with open(p, "r", encoding="utf-8") as f:
-                  return f.read().strip()
-
-          manifest = {
-              "version": version,
-              "notes": f"Folio {version}",
-              "pub_date": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-              "platforms": {
-                  "linux-x86_64": {
-                      "signature": read(appimage_sig),
-                      "url": f"{base}/{os.path.basename(appimage)}",
-                  },
-                  "windows-x86_64": {
-                      "signature": read(setup_sig),
-                      "url": f"{base}/{os.path.basename(setup)}",
-                  },
-              },
-          }
-          with open("latest.json", "w", encoding="utf-8") as f:
-              json.dump(manifest, f, indent=2)
-          print(json.dumps(manifest, indent=2))
-          PY
-
+          cat latest.json
           gh release upload "$tag" latest.json --clobber
