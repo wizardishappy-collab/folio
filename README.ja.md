@@ -25,6 +25,14 @@ HTML ファイルのフォルダをそのままプレゼン資料として再生
 
 > **要点** —— 1 スライド = 1 個の HTML。Git で管理でき、AI が直接編集でき、形式に縛られない。`F` でプレゼン開始。
 
+## デモ
+
+<p align="center">
+  <a href="docs/folio-demo.mp4"><img src="docs/demo.gif" alt="Folio のデモ：フリップ表示、グリッド一覧、全画面プレゼン" width="100%"></a>
+</p>
+
+<p align="center"><sub>▶ <a href="docs/folio-demo.mp4">50 秒のデモ動画（MP4）を見る</a> — Folio 自身で収録。<a href="showcase">showcase/</a> の資料を使用</sub></p>
+
 ## なぜ Folio？
 
 一般的なプレゼンソフトは作品を独自のバイナリ形式に閉じ込めます。Folio は**フォルダ**として保存します。
@@ -137,9 +145,9 @@ npm install
 npm run tauri dev
 ```
 
-### デモ
+### サンプル資料
 
-[`example-deck/`](example-deck) に Folio 自身を紹介する 8 ページの資料が入っています。起動後にフォルダを開くか、ウィンドウにドラッグしてください。
+[`showcase/`](showcase) に Folio 自身を紹介する 8 ページの英語資料（上の動画で使用）と、[`example-deck/`](example-deck) に中国語の資料が入っています。起動後にフォルダを開くか、ウィンドウにドラッグしてください。
 
 ## 資料フォーマット
 

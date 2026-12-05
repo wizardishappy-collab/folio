@@ -1,0 +1,87 @@
+{
+  "version": 2,
+  "title": {
+    "zh": "Folio — 你的幻灯片就是 HTML",
+    "en": "Folio — Your slides are just HTML"
+  },
+  "description": "An 8-slide English introduction to Folio: the open-source, local-first, AI-native PowerPoint alternative.",
+  "settings": {
+    "showPageNumbers": false
+  },
+  "sections": [
+    {
+      "id": "intro",
+      "title": "The pitch"
+    },
+    {
+      "id": "product",
+      "title": "Product"
+    },
+    {
+      "id": "ai",
+      "title": "AI & ecosystem"
+    },
+    {
+      "id": "cta",
+      "title": "Get started"
+    }
+  ],
+  "pages": [
+    {
+      "id": "cover",
+      "file": "pages/01-cover.html",
+      "title": "Your slides are just HTML",
+      "section": "intro",
+      "notes": "Welcome. Folio treats a folder of HTML as a slide deck."
+    },
+    {
+      "id": "problem",
+      "file": "pages/02-problem.html",
+      "title": "The problem",
+      "section": "intro",
+      "notes": "Binary decks can't be diffed, reviewed, or edited by an agent."
+    },
+    {
+      "id": "idea",
+      "file": "pages/03-idea.html",
+      "title": "One slide, one file",
+      "section": "intro",
+      "notes": "deck.json holds the order. Everything else is plain HTML."
+    },
+    {
+      "id": "views",
+      "file": "pages/04-views.html",
+      "title": "Four views",
+      "section": "product",
+      "notes": "B, C, G, F. Flip, continuous, grid, present."
+    },
+    {
+      "id": "present",
+      "file": "pages/05-present.html",
+      "title": "Presenter tools",
+      "section": "product",
+      "notes": "Notes with Shift+N, laser with L, zoom with Z."
+    },
+    {
+      "id": "agent",
+      "file": "pages/06-agent.html",
+      "title": "AI agent",
+      "section": "ai",
+      "notes": "Local opencode by default, or any OpenAI-compatible API."
+    },
+    {
+      "id": "ecosystem",
+      "file": "pages/07-ecosystem.html",
+      "title": "MCP & export",
+      "section": "ai",
+      "notes": "Expose the deck over MCP, then export PDF or ZIP."
+    },
+    {
+      "id": "end",
+      "file": "pages/08-end.html",
+      "title": "Get Folio",
+      "section": "cta",
+      "notes": "Free, MIT, on GitHub. Download and star."
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Presenter tools</title>
+<link rel="stylesheet" href="../theme.css" />
+<style>
+  .split { display: grid; grid-template-columns: .92fr 1.08fr; gap: 3.4vw; align-items: center; }
+  h1 { font-size: clamp(28px, 3.9vw, 64px); }
+  .rows { gap: .95em; margin-top: 1.6vh; }
+  .row { font-size: clamp(12px, 1vw, 18px); }
+  .row .ico { color: #6fe3c4; border-color: rgba(111,227,196,.3); background: rgba(111,227,196,.08); }
+  .screen {
+    position: relative; aspect-ratio: 16 / 10.4; border-radius: 16px; overflow: hidden;
+    border: 1px solid rgba(140,160,230,.2);
+    background: linear-gradient(150deg, #121a2e, #0a0f1b 70%);
+    box-shadow: 0 34px 80px rgba(0,0,0,.6);
+  }
+  .screen .slideface { position: absolute; inset: 0; padding: 8% 9%; }
+  .screen .k { height: 3%; width: 26%; border-radius: 3px; background: rgba(124,147,255,.5); margin-bottom: 5%; }
+  .screen .h { height: 7.5%; width: 74%; border-radius: 5px; background: rgba(242,245,255,.9); margin-bottom: 4%; }
+  .screen .l { height: 3.4%; width: 60%; border-radius: 3px; background: rgba(170,185,215,.22); margin-bottom: 3%; }
+  .screen .l.s { width: 42%; }
+  .laser { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .laser path { fill: none; stroke: #ff4d6d; stroke-width: 3.2; stroke-linecap: round; filter: drop-shadow(0 0 7px rgba(255,77,109,.9)); stroke-dasharray: 100; stroke-dashoffset: 100; animation: draw 3.4s ease-in-out infinite; }
+  @keyframes draw { 0% { stroke-dashoffset: 100; opacity: 0; } 12% { opacity: 1; } 70% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+  .notes {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 4% 5%;
+    background: rgba(9,13,23,.94); border-top: 1px solid rgba(140,160,230,.2);
+    backdrop-filter: blur(8px);
+  }
+  .notes .tag { font-size: clamp(8px, .62vw, 11px); letter-spacing: .22em; color: #8ea3ff; font-weight: 700; margin-bottom: .6em; }
+  .notes .txt { font-size: clamp(10px, .8vw, 14px); color: #aeb8d1; line-height: 1.55; }
+  .bar { position: absolute; left: 4%; right: 4%; top: 4%; height: 3px; border-radius: 3px; background: rgba(255,255,255,.12); }
+  .bar i { display: block; height: 100%; width: 62%; border-radius: 3px; background: linear-gradient(90deg, #7c93ff, #4dd9ff); }
+</style>
+</head>
+<body>
+<section class="slide">
+  <div class="split">
+    <div>
+      <div class="kicker"><span class="dot"></span>Product <span>· 05 · presenting</span></div>
+      <h1>Presenter tools<br>that feel <em>native</em>.</h1>
+      <div class="rows">
+        <div class="row"><span class="ico">✓</span><span><b>Speaker notes</b> per page, in a slide-up drawer</span></div>
+        <div class="row"><span class="ico">✓</span><span><b>Laser pointer</b> with a fading red trail</span></div>
+        <div class="row"><span class="ico">✓</span><span><b>Zoom</b> into any chart or line of code</span></div>
+        <div class="row"><span class="ico">✓</span><span><b>Progress bar</b>, page numbers, auto-hiding controls</span></div>
+      </div>
+      <p class="note" style="margin-top:2.4vh">Shift+N notes &nbsp;·&nbsp; L laser &nbsp;·&nbsp; Z zoom &nbsp;·&nbsp; Esc exit</p>
+    </div>
+    <div class="screen">
+      <div class="bar"><i></i></div>
+      <div class="slideface">
+        <div class="k"></div>
+        <div class="h"></div>
+        <div class="l"></div>
+        <div class="l"></div>
+        <div class="l s"></div>
+      </div>
+      <svg class="laser" viewBox="0 0 800 520" preserveAspectRatio="none">
+        <path pathLength="100" d="M120 250 C 210 150, 300 320, 400 210 S 560 120, 660 250" />
+      </svg>
+      <div class="notes">
+        <div class="tag">SPEAKER NOTES</div>
+        <div class="txt">Pause here — let the comparison land. Then move to the live demo.</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span><b>Folio</b> · built for the person on stage</span><span>05 / 08</span></div>
+</section>
+</body>
+</html>

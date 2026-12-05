@@ -25,6 +25,14 @@ Richte Folio auf einen Ordner mit HTML-Dateien und präsentiere ihn als Deck —
 
 > **Kurz gesagt** — Eine HTML-Datei pro Folie. Git-freundlich, KI-editierbar, kein Format-Lock-in. `F` drücken und präsentieren.
 
+## Demo
+
+<p align="center">
+  <a href="docs/folio-demo.mp4"><img src="docs/demo.gif" alt="Folio-Demo: Blätteransicht, Rasterübersicht und Vollbildpräsentation" width="100%"></a>
+</p>
+
+<p align="center"><sub>▶ <a href="docs/folio-demo.mp4">50-Sekunden-Demo (MP4) ansehen</a> — in Folio aufgenommen, mit dem Deck aus <a href="showcase">showcase/</a></sub></p>
+
 ## Warum Folio?
 
 Die meisten Präsentationsprogramme speichern deine Arbeit in einem proprietären Binärformat. Folio speichert sie als **Ordner**:
@@ -139,7 +147,7 @@ npm run tauri dev
 
 ### Demo ausprobieren
 
-Das Repository enthält [`example-deck/`](example-deck) — ein 8-seitiges Deck über Folio. In der App öffnen oder den Ordner ins Fenster ziehen.
+Das Repository enthält zwei fertige Decks: [`showcase/`](showcase) — ein 8-seitiges englisches Deck über Folio (das aus dem Video) — und [`example-deck/`](example-deck), die ursprüngliche chinesische Version. In der App öffnen oder den Ordner ins Fenster ziehen.
 
 ## Deck-Format
 

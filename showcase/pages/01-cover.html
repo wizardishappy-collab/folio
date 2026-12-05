@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Folio — Your slides are just HTML</title>
+<link rel="stylesheet" href="../theme.css" />
+<style>
+  .cover { display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 2vw; }
+  .cover .brand { margin-bottom: 4.4vh; }
+  .cover h1 { font-size: clamp(36px, 5.5vw, 92px); margin-bottom: 2.6vh; }
+  .cover .lead { max-width: 46ch; }
+  .art { position: relative; height: 62vh; }
+  .mini {
+    position: absolute; width: 78%; aspect-ratio: 16 / 10;
+    border-radius: 14px;
+    border: 1px solid rgba(150, 170, 255, .24);
+    background: linear-gradient(160deg, #0e1424, #0a0f1c);
+    box-shadow: 0 34px 70px rgba(0, 0, 0, .6);
+    overflow: hidden;
+  }
+  .mini::after {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(60% 60% at 30% 20%, rgba(124,147,255,.22), transparent 70%);
+  }
+  .m1 { left: 0; top: 2%; transform: rotate(-7deg); opacity: .55; }
+  .m2 { right: 0; top: 20%; transform: rotate(6deg); opacity: .75; }
+  .m3 { left: 9%; top: 26%; transform: rotate(-1.5deg); z-index: 3; }
+  .m3 .bar { height: 4.6%; background: linear-gradient(90deg, #7c93ff, #4dd9ff); }
+  .m3 .body { position: absolute; inset: 13% 9% 11%; }
+  .m3 .t1 { height: 6.5%; width: 78%; border-radius: 4px; background: rgba(240,244,255,.9); margin-bottom: 5%; }
+  .m3 .t2 { height: 4.2%; width: 56%; border-radius: 4px; background: rgba(124,147,255,.55); margin-bottom: 9%; }
+  .m3 .l { height: 3.2%; width: 92%; border-radius: 4px; background: rgba(160,175,210,.22); margin-bottom: 3.6%; }
+  .m3 .l.s { width: 64%; }
+  .m3 .badge {
+    position: absolute; right: 8%; bottom: 9%;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: clamp(9px, .72vw, 12px);
+    color: #9fb0ff; border: 1px solid rgba(124,147,255,.4);
+    border-radius: 6px; padding: .35em .55em; background: rgba(10,15,28,.8);
+  }
+  .float {
+    position: absolute; z-index: 5;
+    padding: .62em .9em; border-radius: 11px;
+    font-size: clamp(10px, .84vw, 14px); font-weight: 600;
+    color: #d6ddff; border: 1px solid rgba(140,160,230,.3);
+    background: rgba(16, 22, 40, .9);
+    box-shadow: 0 18px 40px rgba(0,0,0,.5);
+    animation: bob 5.5s ease-in-out infinite;
+  }
+  .f1 { left: -2%; bottom: 4%; }
+  .f2 { right: -1%; top: 6%; animation-delay: -2.6s; }
+  .f1 i, .f2 i { font-style: normal; color: #6fe3c4; margin-right: .4em; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+  .cover .foot { left: 5.6vw; right: 5.6vw; }
+</style>
+</head>
+<body>
+<section class="slide cover">
+  <div>
+    <div class="brand"><span class="mark"></span><span>Folio</span></div>
+    <div class="kicker"><span class="dot"></span>Open source <span>· Windows · MIT</span></div>
+    <h1>Your slides<br>are just <em>HTML</em>.</h1>
+    <p class="lead">Point Folio at a folder. Present it like a deck.<br>Then let an AI agent rewrite the slides for you.</p>
+    <div class="chips">
+      <span class="chip">Git-friendly</span>
+      <span class="chip">AI-native</span>
+      <span class="chip">Local-first</span>
+      <span class="chip">Free forever</span>
+    </div>
+  </div>
+  <div class="art">
+    <div class="mini m1"></div>
+    <div class="mini m2"></div>
+    <div class="mini m3">
+      <div class="bar"></div>
+      <div class="body">
+        <div class="t1"></div>
+        <div class="t2"></div>
+        <div class="l"></div>
+        <div class="l"></div>
+        <div class="l s"></div>
+      </div>
+      <span class="badge">01-cover.html</span>
+    </div>
+    <div class="float f1"><i>●</i>one file per slide</div>
+    <div class="float f2"><i>●</i>no lock-in</div>
+  </div>
+  <div class="foot"><span><b>github.com/wizardishappy-collab/folio</b></span><span>01 / 08</span></div>
+</section>
+</body>
+</html>

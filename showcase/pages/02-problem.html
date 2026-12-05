@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>The problem</title>
+<link rel="stylesheet" href="../theme.css" />
+<style>
+  .split { display: grid; grid-template-columns: 1.08fr .92fr; gap: 3.6vw; align-items: center; }
+  h1 { font-size: clamp(30px, 4.1vw, 68px); }
+  .rows { margin-top: 1vh; }
+  .blob {
+    position: relative; aspect-ratio: 4 / 3.1; border-radius: 18px;
+    border: 1px solid rgba(255, 110, 130, .28);
+    background: linear-gradient(160deg, rgba(255,90,110,.10), rgba(10,14,24,.9));
+    box-shadow: 0 30px 70px rgba(0,0,0,.55);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 1.1em; overflow: hidden;
+  }
+  .blob::before {
+    content: ""; position: absolute; inset: 0; opacity: .5;
+    background-image: repeating-linear-gradient(115deg, rgba(255,255,255,.05) 0 2px, transparent 2px 9px);
+  }
+  .lock {
+    position: relative;
+    width: 4.6em; height: 4.6em; border-radius: 1.1em;
+    background: rgba(255, 90, 110, .10);
+    border: 1px solid rgba(255, 110, 130, .35);
+  }
+  .lock .shackle {
+    position: absolute; left: 50%; top: 22%;
+    width: 1.7em; height: 1.55em;
+    transform: translateX(-50%);
+    border: 3px solid #ff8fa0; border-bottom: none;
+    border-radius: 1em 1em 0 0;
+  }
+  .lock .body {
+    position: absolute; left: 50%; top: 47%;
+    width: 2.3em; height: 1.75em;
+    transform: translateX(-50%);
+    border-radius: .35em;
+    background: linear-gradient(180deg, #ff9fb0, #ff6f86);
+    box-shadow: 0 0 18px rgba(255, 90, 110, .45);
+  }
+  .lock .body::after {
+    content: ""; position: absolute; left: 50%; top: 34%;
+    width: .34em; height: .8em; transform: translateX(-50%);
+    border-radius: .2em; background: rgba(40, 8, 14, .65);
+  }
+  .blob .name {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: clamp(16px, 1.5vw, 28px); color: #ffd3da; letter-spacing: -.01em;
+  }
+  .blob .meta { font-size: clamp(10px, .82vw, 15px); color: #a4747f; letter-spacing: .06em; }
+  .x { color: #ff8fa0; font-weight: 800; }
+</style>
+</head>
+<body>
+<section class="slide">
+  <div class="split">
+    <div>
+      <div class="kicker"><span class="dot"></span>The problem <span>· 02</span></div>
+      <h1>Your deck is locked<br>in a <em>binary blob</em>.</h1>
+      <p class="lead">A <b>.pptx</b> is an opaque archive. Your ideas are in there — but your tools, your teammates and your AI can barely reach them.</p>
+      <div class="rows">
+        <div class="row"><span class="ico x">✕</span><span>Can’t <b>diff</b> a slide in a pull request</span></div>
+        <div class="row"><span class="ico x">✕</span><span>Can’t let an <b>AI</b> edit it safely</span></div>
+        <div class="row"><span class="ico x">✕</span><span>Can’t reuse your own <b>components</b></span></div>
+        <div class="row"><span class="ico x">✕</span><span>Pay a <b>subscription</b> to keep presenting</span></div>
+      </div>
+    </div>
+    <div class="blob">
+      <div class="lock"><span class="shackle"></span><span class="body"></span></div>
+      <div class="name">Q4-strategy.pptx</div>
+      <div class="meta">BINARY · 8.4 MB · 0 READABLE LINES</div>
+    </div>
+  </div>
+  <div class="foot"><span><b>Folio</b> · the case against proprietary slides</span><span>02 / 08</span></div>
+</section>
+</body>
+</html>

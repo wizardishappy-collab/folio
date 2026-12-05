@@ -25,6 +25,14 @@ Apunta Folio a una carpeta de archivos HTML y preséntala como una baraja — no
 
 > **En resumen** — Un archivo HTML por diapositiva. Compatible con Git, editable por IA y sin dependencias de formato. Pulsa `F` para presentar.
 
+## Demo
+
+<p align="center">
+  <a href="docs/folio-demo.mp4"><img src="docs/demo.gif" alt="Demo de Folio: vista de volteo, cuadrícula y presentación a pantalla completa" width="100%"></a>
+</p>
+
+<p align="center"><sub>▶ <a href="docs/folio-demo.mp4">Ver la demo de 50 segundos (MP4)</a> — grabada en Folio con la baraja <a href="showcase">showcase/</a></sub></p>
+
 ## ¿Por qué Folio?
 
 La mayoría de herramientas guardan tu trabajo en un binario propietario. Folio lo guarda como una **carpeta**:
@@ -139,7 +147,7 @@ npm run tauri dev
 
 ### Prueba la demo
 
-El repositorio incluye [`example-deck/`](example-deck), una baraja de 8 páginas sobre Folio. Ábrela desde la app o arrástrala a la ventana.
+El repositorio incluye dos barajas listas para presentar: [`showcase/`](showcase), una baraja de 8 páginas en inglés sobre Folio (la del vídeo), y [`example-deck/`](example-deck), la versión original en chino. Ábrela desde la app o arrástrala a la ventana.
 
 ## Formato de la baraja
 

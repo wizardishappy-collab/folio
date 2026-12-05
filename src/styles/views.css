@@ -51,14 +51,14 @@
   place-items: center;
   background: linear-gradient(
     100deg,
-    #f3f4f6 40%,
-    #e9ebef 50%,
-    #f3f4f6 60%
+    var(--bg-elev) 40%,
+    var(--bg-raise) 50%,
+    var(--bg-elev) 60%
   );
   background-size: 220% 100%;
   animation: skel 1.15s linear infinite;
   z-index: 2;
-  color: #9aa0aa;
+  color: var(--text-3);
   font-family: var(--font-mono);
   font-size: 12px;
 }

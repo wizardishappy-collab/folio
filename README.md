@@ -26,6 +26,14 @@ Point Folio at a folder of HTML files and present it like a deck — speaker not
 
 > **TL;DR** — One HTML file per slide. Git-friendly, AI-editable, zero lock-in. Press `F` to present.
 
+## Demo
+
+<p align="center">
+  <a href="docs/folio-demo.mp4"><img src="docs/demo.gif" alt="Folio demo: flip view, grid overview, and full-screen presentation" width="100%"></a>
+</p>
+
+<p align="center"><sub>▶ <a href="docs/folio-demo.mp4">Watch the 50-second demo (MP4)</a> — recorded in Folio, presented from <a href="showcase">showcase/</a></sub></p>
+
 ## Why Folio?
 
 Most presentation tools store your work in a proprietary binary. Folio stores it as a **folder**:
@@ -159,7 +167,12 @@ npm run tauri build
 
 ### Try the demo
 
-The repository includes [`example-deck/`](example-deck) — an 8-page deck that explains Folio. Launch the app, click the title, and open that folder. Or drag the folder onto the window.
+The repository includes two ready-to-present decks:
+
+- [`showcase/`](showcase) — an 8-slide English pitch deck for Folio (the one in the video above).
+- [`example-deck/`](example-deck) — the original Chinese walkthrough.
+
+Launch the app, click the title, and open either folder. Or drag the folder onto the window.
 
 ## Deck format
 

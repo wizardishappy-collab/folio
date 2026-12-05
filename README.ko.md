@@ -25,6 +25,14 @@ HTML 파일 폴더를 그대로 발표 자료로 재생하세요 — 발표자 �
 
 > **요약** — 슬라이드 하나에 HTML 파일 하나. Git으로 관리하고, AI가 직접 편집하며, 특정 포맷에 묶이지 않습니다. `F`를 누르면 바로 발표.
 
+## 데모
+
+<p align="center">
+  <a href="docs/folio-demo.mp4"><img src="docs/demo.gif" alt="Folio 데모: 플립 보기, 그리드 개요, 전체 화면 발표" width="100%"></a>
+</p>
+
+<p align="center"><sub>▶ <a href="docs/folio-demo.mp4">50초 데모 영상(MP4) 보기</a> — Folio에서 직접 녹화. <a href="showcase">showcase/</a> 덱 사용</sub></p>
+
 ## 왜 Folio인가?
 
 대부분의 발표 도구는 작업물을 독점 바이너리 파일에 가둡니다. Folio는 **폴더**로 저장합니다.
@@ -137,9 +145,9 @@ npm install
 npm run tauri dev
 ```
 
-### 데모
+### 샘플 덱
 
-[`example-deck/`](example-deck)에 Folio 자체를 소개하는 8페이지 덱이 있습니다. 실행 후 폴더를 열거나 창에 드래그하세요.
+[`showcase/`](showcase)에 Folio를 소개하는 8페이지 영어 덱(위 영상에 사용)과 [`example-deck/`](example-deck)에 중국어 덱이 있습니다. 실행 후 폴더를 열거나 창에 드래그하세요.
 
 ## 덱 형식
 

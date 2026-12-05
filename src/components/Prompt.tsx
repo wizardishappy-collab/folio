@@ -39,8 +39,12 @@ export default function Prompt({ req }: { req: PromptReq }) {
   }, [req, value]);
 
   return (
-    <div className="scrim" onMouseDown={(e) => e.stopPropagation()}>
-      <div className="sheet prompt" ref={sheetRef}>
+    <div className="scrim" onMouseDown={req.onCancel}>
+      <div
+        className="sheet prompt"
+        ref={sheetRef}
+        onMouseDown={(e) => e.stopPropagation()}
+      >
         <h2>{req.title}</h2>
         <label className="prompt__label">{req.label}</label>
         <input
@@ -100,8 +104,13 @@ export function Choice({ req }: { req: ChoiceReq }) {
   }, [req]);
 
   return (
-    <div className="scrim" onMouseDown={(e) => e.stopPropagation()}>
-      <div className="sheet sheet--choice" ref={sheetRef} tabIndex={-1}>
+    <div className="scrim" onMouseDown={req.onCancel}>
+      <div
+        className="sheet sheet--choice"
+        ref={sheetRef}
+        tabIndex={-1}
+        onMouseDown={(e) => e.stopPropagation()}
+      >
         <h2>{req.title}</h2>
         {req.message && <p className="sheet__msg">{req.message}</p>}
         <div className="prompt__actions">

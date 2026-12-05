@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>One slide, one file</title>
+<link rel="stylesheet" href="../theme.css" />
+<style>
+  .split { display: grid; grid-template-columns: .95fr 1.05fr; gap: 3.4vw; align-items: center; }
+  h1 { font-size: clamp(30px, 4.1vw, 68px); }
+  .panel {
+    border-radius: 18px; overflow: hidden;
+    border: 1px solid rgba(140,160,230,.18);
+    background: linear-gradient(160deg, rgba(18,24,42,.95), rgba(9,13,23,.98));
+    box-shadow: 0 30px 70px rgba(0,0,0,.55);
+  }
+  .panel .top {
+    display: flex; align-items: center; gap: .5em;
+    padding: .8em 1.1em; border-bottom: 1px solid rgba(140,160,230,.12);
+    font-family: ui-monospace, Consolas, monospace; font-size: clamp(10px, .78vw, 14px);
+    color: #7f8aa6; letter-spacing: .04em;
+  }
+  .panel .top i { width: .6em; height: .6em; border-radius: 50%; background: #2a3350; display: inline-block; }
+  .panel .top i:nth-child(1) { background: #ff6b81; }
+  .panel .top i:nth-child(2) { background: #ffc46b; }
+  .panel .top i:nth-child(3) { background: #6fe3c4; }
+  .panel pre { padding: 1.5em 1.6em 1.7em; }
+  .web {
+    margin-top: 1.2em; font-size: clamp(10px, .84vw, 15px);
+    color: #7c87a3; letter-spacing: .02em;
+  }
+  .web b { color: #a9b6da; font-weight: 600; }
+  .big { font-size: clamp(13px, 1.05vw, 19px); color: #b7c0d8; line-height: 1.5; }
+</style>
+</head>
+<body>
+<section class="slide">
+  <div class="split">
+    <div>
+      <div class="kicker"><span class="dot"></span>The idea <span>· 03</span></div>
+      <h1>One slide.<br>One file.<br>One <em>folder</em>.</h1>
+      <p class="lead">A deck is a folder of HTML. <b>deck.json</b> holds the order. Everything else is just the web.</p>
+      <p class="web">CSS · SVG · Canvas · WebGL · video · 3D<br><b>If a browser can render it, it can be a slide.</b></p>
+    </div>
+    <div class="panel">
+      <div class="top"><i></i><i></i><i></i>&nbsp; my-talk/</div>
+<pre><span class="t">my-talk/</span>
+├─ <span class="k">deck.json</span>        <span class="c"># order, titles, notes</span>
+└─ <span class="t">pages/</span>
+   ├─ <span class="s">01-cover.html</span>
+   ├─ <span class="s">02-problem.html</span>
+   └─ <span class="s">03-idea.html</span></pre>
+    </div>
+  </div>
+  <div class="foot"><span><b>Folio</b> · plain text all the way down</span><span>03 / 08</span></div>
+</section>
+</body>
+</html>

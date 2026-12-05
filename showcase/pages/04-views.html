@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Four views</title>
+<link rel="stylesheet" href="../theme.css" />
+<style>
+  h1 { font-size: clamp(28px, 3.7vw, 62px); margin-bottom: 3.2vh; }
+  .mode { display: flex; flex-direction: column; gap: .55em; min-height: 25vh; }
+  .mode .key { align-self: flex-start; font-size: clamp(11px, .82vw, 15px); }
+  .mode h3 { margin: .35em 0 0; font-size: clamp(15px, 1.22vw, 23px); letter-spacing: -.01em; }
+  .mode p { margin: 0; color: #939db6; font-size: clamp(11px, .9vw, 16px); line-height: 1.55; }
+  .mode .ghost { margin-top: auto; padding-top: .8em; font-size: clamp(9px, .72vw, 13px); color: #5f6982; letter-spacing: .04em; }
+  .mode.hot { border-color: rgba(124,147,255,.42); background: linear-gradient(180deg, rgba(124,147,255,.14), rgba(124,147,255,.04)); }
+  .hint { margin-top: 3vh; font-size: clamp(11px, .9vw, 16px); color: #7c87a3; }
+  .hint b { color: #b9c4e2; font-weight: 600; }
+</style>
+</head>
+<body>
+<section class="slide">
+  <div class="kicker"><span class="dot"></span>Product <span>· 04 · views</span></div>
+  <h1>Four ways to look at<br>the <em>same deck</em>.</h1>
+  <div class="grid g4">
+    <div class="card mode">
+      <span class="key">B</span>
+      <h3>Flip</h3>
+      <p>One page at a time. Keep scrolling at the edge to turn the page.</p>
+      <span class="ghost">Like a book · default</span>
+    </div>
+    <div class="card mode">
+      <span class="key">C</span>
+      <h3>Continuous</h3>
+      <p>Every slide stacked vertically. Scroll the whole story.</p>
+      <span class="ghost">Like a document</span>
+    </div>
+    <div class="card mode">
+      <span class="key">G</span>
+      <h3>Grid</h3>
+      <p>Thumbnail overview. See the whole deck, click to jump.</p>
+      <span class="ghost">Like a contact sheet</span>
+    </div>
+    <div class="card mode hot">
+      <span class="key">F</span>
+      <h3>Present</h3>
+      <p>Full screen, zero chrome. Notes, laser and zoom included.</p>
+      <span class="ghost">Like a keynote · on stage</span>
+    </div>
+  </div>
+  <p class="hint">Switch any time — <b>the deck never re-renders, the state never resets.</b></p>
+  <div class="foot"><span><b>Folio</b> · four views, one folder</span><span>04 / 08</span></div>
+</section>
+</body>
+</html>

@@ -26,6 +26,14 @@
 
 > **一句话** —— 一页一个 HTML 文件。能进 Git、能被 AI 直接编辑、不被任何格式绑架。按 `F` 直接开讲。
 
+## 演示
+
+<p align="center">
+  <a href="docs/folio-demo.mp4"><img src="docs/demo.gif" alt="Folio 演示：翻页视图、网格总览、全屏放映" width="100%"></a>
+</p>
+
+<p align="center"><sub>▶ <a href="docs/folio-demo.mp4">观看 50 秒演示视频（MP4）</a> —— 全程在 Folio 里录制，文稿来自 <a href="showcase">showcase/</a></sub></p>
+
 ## 为什么选 Folio？
 
 大多数演示软件把你的作品锁在一个二进制文件里。Folio 把它存成一个**文件夹**：
@@ -159,7 +167,12 @@ npm run tauri build
 
 ### 试试示例文稿
 
-仓库自带 [`example-deck/`](example-deck) —— 一份 8 页、介绍 Folio 本身的演示。启动后点标题打开该文件夹，或直接把文件夹拖进窗口。
+仓库自带两份可以直接放映的文稿：
+
+- [`showcase/`](showcase) —— 8 页英文介绍，也就是上面视频里用的那份。
+- [`example-deck/`](example-deck) —— 最早的中文讲解版。
+
+启动后点标题打开对应文件夹，或直接把文件夹拖进窗口。
 
 ## 文稿格式
 

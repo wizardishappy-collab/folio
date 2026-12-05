@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Get Folio</title>
+<link rel="stylesheet" href="../theme.css" />
+<style>
+  .end { align-items: center; text-align: center; justify-content: center; }
+  .end h1 { font-size: clamp(34px, 5.4vw, 92px); margin-bottom: 2.2vh; max-width: 20ch; }
+  .end .lead { max-width: 52ch; font-size: clamp(14px, 1.2vw, 22px); }
+  .cta { display: flex; gap: .9em; justify-content: center; margin-top: 4.4vh; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: .6em;
+    padding: .85em 1.5em; border-radius: 12px;
+    font-size: clamp(12px, .95vw, 17px); font-weight: 650;
+    color: #fff; background: linear-gradient(135deg, #7c93ff, #5a78ff);
+    box-shadow: 0 16px 40px rgba(110,130,255,.4);
+    text-decoration: none;
+  }
+  .btn.ghost {
+    background: rgba(255,255,255,.05); color: #d4dcf5;
+    border: 1px solid rgba(140,160,230,.26); box-shadow: none;
+  }
+  .url { margin-top: 4vh; font-family: ui-monospace, Consolas, monospace; font-size: clamp(11px, .86vw, 15px); color: #7f8aa6; letter-spacing: .01em; }
+  .url b { color: #b9c4e2; font-weight: 600; }
+  .meta { margin-top: 1.4vh; font-size: clamp(9px, .72vw, 13px); color: #565f78; letter-spacing: .1em; text-transform: uppercase; }
+  .brand.center { justify-content: center; margin-bottom: 3.2vh; }
+</style>
+</head>
+<body>
+<section class="slide end">
+  <div class="brand center"><span class="mark"></span><span>Folio</span></div>
+  <h1>Stop fighting<br>your <em>slide software</em>.</h1>
+  <p class="lead">Your next deck is a folder. Build it in HTML, present it in Folio, and let an agent do the boring parts.</p>
+  <div class="cta">
+    <span class="btn">↓ Download for Windows</span>
+    <span class="btn ghost">★ Star on GitHub</span>
+  </div>
+  <div class="url">github.com/<b>wizardishappy-collab/folio</b></div>
+  <div class="meta">Open source · MIT · Free forever</div>
+  <div class="foot"><span><b>Folio 0.1.0</b> · HTML slides, AI-native</span><span>08 / 08</span></div>
+</section>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI agent</title>
+<link rel="stylesheet" href="../theme.css" />
+<style>
+  .split { display: grid; grid-template-columns: .9fr 1.1fr; gap: 3.4vw; align-items: center; }
+  h1 { font-size: clamp(28px, 3.9vw, 64px); }
+  .chat {
+    border-radius: 18px; overflow: hidden;
+    border: 1px solid rgba(140,160,230,.2);
+    background: linear-gradient(160deg, rgba(17,23,40,.96), rgba(8,12,21,.98));
+    box-shadow: 0 34px 80px rgba(0,0,0,.6);
+  }
+  .chat .head {
+    display: flex; align-items: center; gap: .6em;
+    padding: .85em 1.15em; border-bottom: 1px solid rgba(140,160,230,.14);
+    font-size: clamp(10px, .8vw, 14px); color: #9aa6c6; font-weight: 600;
+  }
+  .chat .head .dot { width: .55em; height: .55em; border-radius: 50%; background: #6fe3c4; box-shadow: 0 0 10px rgba(111,227,196,.8); }
+  .chat .head .status { margin-left: auto; color: #5f6982; font-weight: 500; }
+  .msgs { padding: 1.2em 1.15em 1.3em; display: flex; flex-direction: column; gap: .9em; }
+  .msg { max-width: 88%; padding: .8em 1em; border-radius: 12px; font-size: clamp(11px, .88vw, 16px); line-height: 1.5; }
+  .me { align-self: flex-end; background: linear-gradient(135deg, rgba(124,147,255,.9), rgba(90,120,255,.85)); color: #fff; border-bottom-right-radius: 4px; }
+  .ai { align-self: flex-start; background: rgba(255,255,255,.055); border: 1px solid rgba(140,160,230,.16); color: #c3cce2; border-bottom-left-radius: 4px; }
+  .ai b { color: #eef1ff; }
+  .tools { display: flex; flex-wrap: wrap; gap: .4em; margin-top: .65em; }
+  .tool {
+    font-family: ui-monospace, Consolas, monospace; font-size: clamp(8px, .66vw, 12px);
+    color: #9fb0ff; border: 1px solid rgba(124,147,255,.3);
+    background: rgba(124,147,255,.08); border-radius: 6px; padding: .28em .5em;
+  }
+  .row2 { margin-top: 2.6vh; display: flex; gap: .5em; flex-wrap: wrap; }
+  .row2 .chip { font-family: ui-monospace, Consolas, monospace; font-size: clamp(9px, .72vw, 13px); }
+  .note { margin-top: 2vh; }
+</style>
+</head>
+<body>
+<section class="slide">
+  <div class="split">
+    <div>
+      <div class="kicker"><span class="dot"></span>AI-native <span>· 06 · agent</span></div>
+      <h1>An agent that<br><em>actually edits</em><br>the deck.</h1>
+      <p class="lead">Not a chatbot on the side. It reads and writes the same folder you do — then the UI hot-reloads.</p>
+      <p class="note">Local opencode, zero config &nbsp;·&nbsp; or any OpenAI-compatible API</p>
+    </div>
+    <div class="chat">
+      <div class="head"><span class="dot"></span>Folio Agent<span class="status">opencode · local</span></div>
+      <div class="msgs">
+        <div class="msg me">Make the cover punchier and add a fade-in to the cards.</div>
+        <div class="msg ai">Done. I rewrote the headline in <b>01-cover.html</b> and added a staggered <b>fade-in</b> to the feature cards.
+          <div class="tools">
+            <span class="tool">read_file</span>
+            <span class="tool">write_file</span>
+            <span class="tool">set_page_notes</span>
+          </div>
+        </div>
+      </div>
+      <div class="row2">
+        <span class="chip">/anim</span>
+        <span class="chip">/translate</span>
+        <span class="chip">/toc</span>
+        <span class="chip">/polish</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span><b>Folio</b> · the deck is text, so the agent can touch it</span><span>06 / 08</span></div>
+</section>
+</body>
+</html>

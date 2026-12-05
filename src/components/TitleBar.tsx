@@ -62,10 +62,20 @@ export default function TitleBar(p: TitleBarProps) {
   useEffect(() => {
     if (!menu) return;
     const onDown = (e: MouseEvent) => {
-      if (!barRef.current?.contains(e.target as Node)) setMenu(null);
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      // Let the open menu and its own trigger handle the click.
+      if (target.closest(".menu")) return;
+      if (
+        target.closest(".titlebar__menu-anchor") ||
+        target.closest(".deck-title")
+      ) {
+        return;
+      }
+      setMenu(null);
     };
-    window.addEventListener("mousedown", onDown);
-    return () => window.removeEventListener("mousedown", onDown);
+    window.addEventListener("mousedown", onDown, true);
+    return () => window.removeEventListener("mousedown", onDown, true);
   }, [menu]);
 
   const modes: { id: Mode; label: string; hint: string }[] = [
@@ -246,6 +256,7 @@ export default function TitleBar(p: TitleBarProps) {
                 className="menu__item"
                 onClick={() => {
                   p.onTogglePageNumbers();
+                  setMenu(null);
                 }}
               >
                 <span className="menu__check">
@@ -277,14 +288,20 @@ export default function TitleBar(p: TitleBarProps) {
               <div className="menu__label">{t("language")}</div>
               <button
                 className={`menu__item${lang === "zh" ? " is-on" : ""}`}
-                onClick={() => setLang("zh")}
+                onClick={() => {
+                  setLang("zh");
+                  setMenu(null);
+                }}
               >
                 <span className="menu__check">{lang === "zh" ? "✓" : ""}</span>
                 {t("langZh")}
               </button>
               <button
                 className={`menu__item${lang === "en" ? " is-on" : ""}`}
-                onClick={() => setLang("en")}
+                onClick={() => {
+                  setLang("en");
+                  setMenu(null);
+                }}
               >
                 <span className="menu__check">{lang === "en" ? "✓" : ""}</span>
                 {t("langEn")}
