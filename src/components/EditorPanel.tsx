@@ -4,7 +4,7 @@ import { EditorView, keymap } from "@codemirror/view";
 import { EditorState } from "@codemirror/state";
 import { html } from "@codemirror/lang-html";
 import { oneDark } from "@codemirror/theme-one-dark";
-import { readPage } from "../lib/ipc";
+import { readPage, saveAsset } from "../lib/ipc";
 import { useI18n } from "../i18n";
 
 export interface EditorPanelProps {
@@ -248,6 +248,65 @@ export default function EditorPanel(p: EditorPanelProps) {
   useEffect(() => {
     propsRef.current.registerSave?.(() => flush(true));
   });
+
+  // paste an image from the clipboard → save it under assets/ and insert <img>
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    const mimeExt: Record<string, string> = {
+      "image/png": "png",
+      "image/jpeg": "jpg",
+      "image/gif": "gif",
+      "image/webp": "webp",
+      "image/svg+xml": "svg",
+      "image/avif": "avif",
+    };
+    const onPaste = (e: ClipboardEvent) => {
+      const item = Array.from(e.clipboardData?.items ?? []).find(
+        (it) => it.kind === "file" && it.type.startsWith("image/"),
+      );
+      const file = item?.getAsFile();
+      if (!file) return;
+      e.preventDefault();
+      e.stopPropagation();
+      void (async () => {
+        try {
+          const dataUrl = await new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result));
+            reader.onerror = () => reject(reader.error);
+            reader.readAsDataURL(file);
+          });
+          const comma = dataUrl.indexOf(",");
+          const b64 = comma >= 0 ? dataUrl.slice(comma + 1) : dataUrl;
+          const ext = mimeExt[file.type] ?? "png";
+          const rel = await saveAsset(`pasted-${Date.now()}.${ext}`, b64);
+          // asset paths are deck-relative; make them relative to this page
+          const page = propsRef.current.file ?? "";
+          const dir = page.includes("/") ? page.slice(0, page.lastIndexOf("/")) : "";
+          const up = dir
+            .split("/")
+            .filter(Boolean)
+            .map(() => "..")
+            .join("/");
+          const src = up ? `${up}/${rel}` : rel;
+          const view = viewRef.current;
+          if (view) {
+            view.dispatch(
+              view.state.replaceSelection(
+                `<img src="${src}" alt="Pasted image">`,
+              ),
+            );
+            view.focus();
+          }
+        } catch (err) {
+          setError(String(err));
+        }
+      })();
+    };
+    host.addEventListener("paste", onPaste, true);
+    return () => host.removeEventListener("paste", onPaste, true);
+  }, []);
 
   /* ---------- selection AI ---------- */
   const runAi = async (kind: "polish" | "rewrite" | "translate") => {

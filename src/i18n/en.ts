@@ -236,4 +236,11 @@ export const en: Dict = {
   // language
   langZh: "中文",
   langEn: "English",
+
+  // updates
+  checkUpdates: "Check for updates",
+  updateNone: "You're on the latest version.",
+  updateFound: "Folio {v} is available — downloading…",
+  updateDownloading: "Downloading the update…",
+  updateFail: "Update failed: {e}",
 };

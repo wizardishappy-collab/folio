@@ -34,6 +34,7 @@ export interface TitleBarProps {
   onRevealDeck: () => void;
   onExportPdf: () => void;
   onExportZip: () => void;
+  onCheckUpdate: () => void;
 }
 
 export default function TitleBar(p: TitleBarProps) {
@@ -305,6 +306,16 @@ export default function TitleBar(p: TitleBarProps) {
               >
                 <span className="menu__check">{lang === "en" ? "✓" : ""}</span>
                 {t("langEn")}
+              </button>
+              <button
+                className="menu__item"
+                onClick={() => {
+                  setMenu(null);
+                  p.onCheckUpdate();
+                }}
+              >
+                <span className="menu__check" />
+                {t("checkUpdates")}
               </button>
               <div className="menu__sep" />
               <div className="menu__version">

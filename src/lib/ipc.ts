@@ -43,6 +43,10 @@ export const printViewUrl = () => invoke<string>("print_view_url");
 
 export const exportZip = (dest: string) => invoke<number>("export_zip", { dest });
 
+/** Save a pasted image into the deck's assets/ folder; returns its relative path. */
+export const saveAsset = (name: string, data: string) =>
+  invoke<string>("save_asset", { name, data });
+
 export const findExampleDeck = (lang: string) =>
   invoke<string | null>("find_example_deck", { lang });
 

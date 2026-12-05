@@ -250,7 +250,29 @@ fn build_print_page(root: &Path, token: &str) -> io::Result<String> {
     <button onclick="window.print()">打印 / 保存为 PDF</button>
     <span class="hint">Print · 在对话框中选择「另存为 PDF」/ choose “Save as PDF”</span>
   </div>
-{sheets}</body>
+{sheets}
+<script>
+  // Open the print dialog once every slide iframe has rendered, so the
+  // “Export PDF” menu item is a single click for the user.
+  (function () {{
+    var frames = Array.prototype.slice.call(document.querySelectorAll('iframe'));
+    var left = frames.length;
+    var fired = false;
+    function go() {{
+      if (fired) return;
+      fired = true;
+      setTimeout(function () {{ window.print(); }}, 250);
+    }}
+    if (!left) return go();
+    frames.forEach(function (f) {{
+      f.addEventListener('load', function () {{
+        if (--left <= 0) go();
+      }});
+    }});
+    setTimeout(go, 4000);
+  }})();
+</script>
+</body>
 </html>
 "##
     ))

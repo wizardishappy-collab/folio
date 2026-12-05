@@ -604,6 +604,37 @@ export default function App() {
     }
   }, [showToast, t]);
 
+  /* ---------- updates ---------- */
+  const checkUpdates = useCallback(
+    async (silent = false) => {
+      // never auto-install a release build over a dev build
+      if (silent && import.meta.env.DEV) return;
+      try {
+        const { check } = await import("@tauri-apps/plugin-updater");
+        const update = await check();
+        if (!update) {
+          if (!silent) showToast(t("updateNone"), "ok");
+          return;
+        }
+        showToast(t("updateFound", { v: update.version }), "ok");
+        await update.downloadAndInstall();
+        const { relaunch } = await import("@tauri-apps/plugin-process");
+        await relaunch();
+      } catch (e) {
+        if (!silent) showToast(t("updateFail", { e: String(e) }), "bad");
+      }
+    },
+    [showToast, t],
+  );
+
+  const updateChecked = useRef(false);
+  useEffect(() => {
+    if (updateChecked.current) return;
+    updateChecked.current = true;
+    const id = window.setTimeout(() => void checkUpdates(true), 5000);
+    return () => window.clearTimeout(id);
+  }, [checkUpdates]);
+
   const exportZip = useCallback(async () => {
     const d = deckRef.current;
     if (!d) return;
@@ -1425,6 +1456,7 @@ export default function App() {
           onRevealDeck={revealDeck}
           onExportPdf={() => void exportPdf()}
           onExportZip={() => void exportZip()}
+          onCheckUpdate={() => void checkUpdates()}
         />
       )}
 

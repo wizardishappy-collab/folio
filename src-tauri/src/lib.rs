@@ -14,6 +14,8 @@ pub fn run() {
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .setup(|app| {
             let server = server::DeckServer::start(PathBuf::new())
                 .map_err(std::io::Error::other)?;
@@ -38,6 +40,7 @@ pub fn run() {
             commands::inspect_paths,
             commands::page_mtimes,
             commands::export_zip,
+            commands::save_asset,
             agent::agent_http,
             agent::agent_opencode_start,
             agent::agent_opencode_status,

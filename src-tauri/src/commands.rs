@@ -390,3 +390,51 @@ pub fn export_zip(state: State<'_, AppState>, dest: String) -> Result<usize, Str
     }
     crate::ziputil::write_zip(&root, &target).map_err(|e| format!("导出失败: {e}"))
 }
+
+/// Save a pasted image into `<deck>/assets/` and return its deck-relative path.
+#[tauri::command]
+pub fn save_asset(
+    state: State<'_, AppState>,
+    name: String,
+    data: String,
+) -> Result<String, String> {
+    use base64::{Engine as _, engine::general_purpose::STANDARD};
+
+    let root = state.root()?;
+    let bytes = STANDARD
+        .decode(data.as_bytes())
+        .map_err(|e| format!("图片解码失败: {e}"))?;
+
+    let ext = Path::new(&name)
+        .extension()
+        .map(|e| e.to_string_lossy().to_lowercase())
+        .filter(|e| matches!(e.as_str(), "png" | "jpg" | "jpeg" | "gif" | "webp" | "svg" | "avif"))
+        .unwrap_or_else(|| "png".into());
+    let stem: String = Path::new(&name)
+        .file_stem()
+        .map(|s| s.to_string_lossy().to_string())
+        .unwrap_or_else(|| "image".into())
+        .chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || c == '-' || c == '_' {
+                c
+            } else {
+                '-'
+            }
+        })
+        .take(60)
+        .collect();
+    let stem = if stem.is_empty() { "image".into() } else { stem };
+
+    let dir = root.join("assets");
+    fs::create_dir_all(&dir).map_err(|e| format!("创建 assets 目录失败: {e}"))?;
+    let mut abs = dir.join(format!("{stem}.{ext}"));
+    let mut n = 1;
+    while abs.exists() {
+        abs = dir.join(format!("{stem}-{n}.{ext}"));
+        n += 1;
+    }
+    fs::write(&abs, bytes).map_err(|e| format!("写入图片失败: {e}"))?;
+    state.watch.mark_write(&abs);
+    deck::relativize(&root, &abs).ok_or_else(|| "路径计算失败".into())
+}

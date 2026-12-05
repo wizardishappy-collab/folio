@@ -99,6 +99,7 @@ Most presentation tools store your work in a proprietary binary. Folio stores it
 
 - Built-in **CodeMirror 6** editor with HTML highlighting (`E`).
 - `Ctrl+S` saves and hot-reloads instantly — no restart, no build step.
+- **Paste images** straight into a slide — they are saved under `assets/` and inserted at the cursor.
 - **Selection AI**: select text and ask the agent to polish, rewrite, or translate it.
 - Edit speaker notes right next to the page.
 - The app watches the folder, so changes made in VS Code (or by an AI) show up immediately.
@@ -126,9 +127,10 @@ The endpoint URL is shown in **Agent settings → MCP endpoint**.
 
 ### Export and share
 
-- **Export PDF** — opens a print-ready view; use the system print dialog to save as PDF.
+- **Export PDF** — opens a print-ready view and triggers the system print dialog; choose “Save as PDF”.
 - **Export ZIP** — packs `deck.json`, pages, and assets into a single archive.
 - **Portable by design** — the whole deck is a folder; copy it, zip it, commit it, send it.
+- **Auto-update** — installed builds check GitHub Releases and update in place.
 
 ### Local and secure by design
 
@@ -262,7 +264,6 @@ cargo clippy --all-targets
 - Presenter view on a second display
 - More UI languages
 - Slide templates and a starter gallery
-- Auto-update for installed builds
 
 ## Contributing
 

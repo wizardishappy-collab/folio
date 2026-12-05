@@ -231,6 +231,13 @@ export const zh = {
   // 备注指示
   langZh: "中文",
   langEn: "English",
+
+  // 更新
+  checkUpdates: "检查更新",
+  updateNone: "已经是最新版本。",
+  updateFound: "发现新版本 {v}，正在下载…",
+  updateDownloading: "正在下载更新…",
+  updateFail: "更新失败：{e}",
 };
 
 export type Dict = typeof zh;

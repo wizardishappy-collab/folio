@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Folio",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "identifier": "com.mi.folio",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -25,10 +25,19 @@
       "csp": null
     }
   },
+  "plugins": {
+    "updater": {
+      "endpoints": [
+        "https://github.com/wizardishappy-collab/folio/releases/latest/download/latest.json"
+      ],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEVDQzIwRjY5Qjk0MUUxODEKUldTQjRVRzVhUS9DN1BuT092M2RUd2k5UVZyTXV4VzE4dlBTWkhmZGxZV1dOaDAzdTgxSG9NR0MK"
+    }
+  },
   "bundle": {
     "active": true,
     "targets": "all",
     "category": "Productivity",
+    "createUpdaterArtifacts": false,
     "shortDescription": "Turn a folder of HTML files into a presentation.",
     "longDescription": "Folio is a local-first presentation app. Every slide is a plain HTML file, the table of contents is a deck.json manifest, and a built-in AI agent can edit the deck for you.",
     "icon": [
