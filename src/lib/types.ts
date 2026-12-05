@@ -22,10 +22,10 @@ export interface DeckSettings {
 export type DeckTitle = string | { zh: string; en: string };
 
 /** Resolve a deck title for the UI language (falls back across languages). */
-export function deckTitle(title: DeckTitle, lang: "zh" | "en"): string {
+export function deckTitle(title: DeckTitle, lang: string): string {
   if (typeof title === "string") return title;
-  const primary = lang === "en" ? title.en : title.zh;
-  const secondary = lang === "en" ? title.zh : title.en;
+  const primary = lang === "zh" ? title.zh : title.en;
+  const secondary = lang === "zh" ? title.en : title.zh;
   return primary.trim() ? primary : secondary;
 }
 

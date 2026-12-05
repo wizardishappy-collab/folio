@@ -9,11 +9,14 @@ import {
 } from "react";
 import { zh, type Dict } from "./zh";
 import { en } from "./en";
+import { fr } from "./fr";
+import { de } from "./de";
+import { es } from "./es";
 
-export type Lang = "zh" | "en";
+export type Lang = "zh" | "en" | "fr" | "de" | "es";
 export type { Dict };
 
-const dicts: Record<Lang, Dict> = { zh, en };
+const dicts: Record<Lang, Dict> = { zh, en, fr, de, es };
 const LANG_KEY = "folio.lang";
 
 interface I18nCtx {
@@ -27,18 +30,37 @@ const I18nContext = createContext<I18nCtx | null>(null);
 function detect(): Lang {
   try {
     const saved = localStorage.getItem(LANG_KEY);
-    if (saved === "zh" || saved === "en") return saved;
+    if (
+      saved === "zh" ||
+      saved === "en" ||
+      saved === "fr" ||
+      saved === "de" ||
+      saved === "es"
+    )
+      return saved;
   } catch {
     /* ignore */
   }
-  return navigator.language?.toLowerCase().startsWith("zh") ? "zh" : "en";
+  const l = navigator.language?.toLowerCase() ?? "";
+  if (l.startsWith("zh")) return "zh";
+  if (l.startsWith("fr")) return "fr";
+  if (l.startsWith("de")) return "de";
+  if (l.startsWith("es")) return "es";
+  return "en";
 }
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(detect);
 
   useEffect(() => {
-    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    const htmlLang: Record<Lang, string> = {
+      zh: "zh-CN",
+      en: "en",
+      fr: "fr",
+      de: "de",
+      es: "es",
+    };
+    document.documentElement.lang = htmlLang[lang];
     try {
       localStorage.setItem(LANG_KEY, lang);
     } catch {

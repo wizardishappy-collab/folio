@@ -1,0 +1,251 @@
+import type { Dict } from "./zh";
+
+export const de: Dict = {
+  // allgemein
+  ok: "OK",
+  cancel: "Abbrechen",
+  close: "Schließen",
+  save: "Speichern",
+  more: "Mehr",
+  unnamedDeck: "Unbenannte Präsentation",
+  unnamedPage: "Unbenannte Seite",
+
+  // titelleiste
+  modeFlip: "Folie",
+  modeContinuous: "Scrollen",
+  modeGrid: "Raster",
+  sidebarTip: "Inhalt (B)",
+  editorTip: "Editor (E)",
+  themeLight: "Hell",
+  themeDark: "Dunkel",
+  presentTip: "Präsentieren (F)",
+  helpTip: "Hilfe (?)",
+  minimize: "Minimieren",
+  maximize: "Maximieren",
+  restore: "Wiederherstellen",
+  closeWin: "Fenster schließen",
+  renameHint: "Zum Umbenennen doppelklicken",
+  projectSwitch: "Präsentation wechseln",
+  openFolder: "Ordner öffnen…",
+  revealInExplorer: "Im Explorer anzeigen",
+  recentProjects: "Zuletzt",
+  noRecents: "Keine letzten Präsentationen",
+  pageNumbers: "Seitennummern",
+  exportPdf: "Als PDF exportieren",
+  exportZip: "Als ZIP exportieren",
+  language: "Sprache",
+  speakerNotes: "Sprechernotizen",
+  settingsMenu: "Einstellungen",
+
+  // inhalt
+  toc: "Inhalt",
+  newPageAfter: "Neue Seite danach",
+  emptyDeck: "Leere Präsentation",
+  emptyDeckHint: "HTML-Dateien oder einen Ordner ablegen, um zu beginnen",
+  pagesCount: "{n} Seiten",
+  ungrouped: "Ohne Gruppe",
+  editTitle: "Umbenennen",
+  newAfterHere: "Neue Seite danach",
+  reveal: "Datei anzeigen",
+  openExternal: "Im Browser öffnen",
+  deletePage: "Seite löschen",
+  notesLabel: "Hat Notizen",
+
+  // statusleiste
+  noDeck: "Keine Präsentation geöffnet",
+  liveSync: "Verbunden · lokaler Server läuft",
+  unsaved: "Ungespeichert",
+  savedAt: "Gespeichert · {t}",
+  pageNo: "{a} / {b}",
+  pageN: "Seite {n}",
+  watchTip: "Überwache Dateien…",
+
+  // leerer zustand
+  emptyTitle: "Präsentationsordner hierher ziehen",
+  emptyDesc:
+    "Jede HTML-Datei im Ordner wird zu einer Folie; deck.json ist optional und speichert Struktur und Reihenfolge.",
+  openFolderBtn: "Ordner öffnen",
+  newDeck: "Neue Präsentation",
+  viewExample: "Beispiel ansehen",
+  recentLabel: "Zuletzt",
+
+  // dialoge
+  renameDeckTitle: "Präsentation umbenennen",
+  renameLabel: "Titel",
+  newPageTitle: "Neue Seite",
+  newPageLabel: "Seitentitel",
+  newPagePh: "z. B. Marktüberblick",
+  pickFolderTitle: "Präsentationsordner wählen",
+  newDeckTitle: "Ordner für die neue Präsentation wählen",
+  deleteTitle: "Seite löschen",
+  deleteMsg: "„{t}“ löschen? Die Datei wird in den Papierkorb verschoben.",
+  deleteOk: "Löschen",
+  importedToast: "{n} Seiten importiert",
+  importedNone: "Keine neuen Seiten",
+  renamedToast: "Umbenannt",
+  titleUpdated: "Titel aktualisiert",
+  deletedToast: "Gelöscht",
+  createdToast: "{f} erstellt",
+  replacedToast: "Aktuelle Seite ersetzt",
+  serverFail: "Lokaler Serverfehler: {e}",
+  dropNeedFolder: "Einen Ordner mit HTML-Dateien ablegen",
+  exportFail: "Export fehlgeschlagen: {e}",
+  zipExported: "ZIP exportiert",
+
+  // ablege-hinweise
+  dropOpen: "Loslassen, um die Präsentation zu öffnen",
+  dropImport: "Loslassen, um in die Präsentation zu importieren",
+  dropInto: "Loslassen, um hierher zu importieren",
+  dropSub: "Ordner / mehrere = importieren · ein HTML = anhängen oder ersetzen",
+
+  // unterabschnitte
+  newSubsection: "Neuer Unterabschnitt",
+  newSectionPh: "z. B. Hintergrund",
+  sectionCreated: "Unterabschnitt erstellt",
+
+  // auswahl für ein einzelnes HTML
+  dropSingleTitle: "Seite importieren",
+  dropSingleMsg: "„{t}“ ist eine einzelne HTML-Seite. Was soll passieren?",
+  optAppend: "Am Ende anhängen",
+  optReplace: "Aktuelle Seite ersetzen",
+  optCancel: "Abbrechen",
+  dropDeckTitle: "Öffnen oder importieren",
+  dropDeckMsg:
+    "Dieser Ordner enthält deck.json. Als neue Präsentation öffnen oder in die aktuelle importieren?",
+  optOpenNew: "Als neue Präsentation öffnen",
+  optImportInto: "In aktuelle Präsentation importieren",
+
+  // hilfe
+  helpTitle: "Tastenkürzel",
+  helpNav: "Navigation",
+  helpView: "Ansicht",
+  helpEdit: "Bearbeiten",
+  helpTools: "Werkzeuge",
+  navNext: "Nächste Seite",
+  navPrev: "Vorherige Seite",
+  navFirstLast: "Erste / letzte Seite",
+  navScroll: "In der Seite scrollen / Folie wechseln",
+  viewFlip: "Folienmodus",
+  viewCont: "Scrollmodus",
+  viewGrid: "Rasteransicht",
+  viewPresent: "Präsentationsmodus",
+  viewSidebar: "Inhalt ein-/ausblenden",
+  viewEditor: "Editor ein-/ausblenden",
+  editSave: "Datei speichern",
+  editOpen: "Ordner öffnen",
+  editDbl: "Titel doppelklicken zum Umbenennen",
+  editDrop: "HTML ablegen, um die aktuelle Seite zu ersetzen",
+  keyNumbers: "Seitennummern umschalten (N)",
+  keyPalette: "Befehlspalette (Strg+K)",
+  keyNotes: "Sprechernotizen (Umschalt+N)",
+  keyLaser: "Laserpointer (L)",
+  keyZoom: "Bereich zoomen (Z)",
+  keyImport: "Dateien/Ordner ablegen zum Importieren",
+  keyPdf: "PDF über das Menü exportieren",
+  otherHelp: "Diese Hilfe (?)",
+  otherEsc: "Präsentation beenden / Fenster schließen (Esc)",
+
+  // präsentationsleiste
+  prevPage: "Vorherige Seite",
+  nextPage: "Nächste Seite",
+  exitPresent: "Präsentation beenden",
+  notesBtn: "Notizen",
+  laserBtn: "Laser",
+  zoomBtn: "Zoom",
+
+  // editor
+  editorTitle: "Quelltext",
+  closeEditor: "Editor schließen",
+  unsavedDot: "Ungespeichert",
+  staleMsg: "Die Datei wurde auf der Festplatte geändert — möglicherweise woanders bearbeitet",
+  loadDisk: "Neu laden",
+  notesPlaceholder: "Stichpunkte notieren…",
+  notesHint: "Während der Präsentation Umschalt+N drücken",
+
+  // raster
+  gridSub: "{n} Seiten · zum Wechseln klicken",
+  gridEmpty1: "Noch keine Seiten",
+  gridEmpty2: "Erstellen Sie eine im Inhaltsbereich oder legen Sie HTML-Dateien ab",
+
+  // palette
+  palettePlaceholder: "Seiten suchen oder Befehl eingeben…",
+  paletteNoResults: "Keine Treffer",
+  groupPages: "Seiten",
+  groupCommands: "Befehle",
+
+  // agent
+  agent: "Agent",
+  agentTip: "Agent (A)",
+  agentPlaceholder: "Nachricht an den Agent, oder / für Befehle…",
+  agentEmpty1: "Lassen Sie den Agent diese Präsentation direkt bearbeiten",
+  agentEmpty2: "Beginnen Sie mit einer Schnellaktion oben oder tippen Sie /help",
+  agentThinking: "Läuft",
+  agentStop: "Stopp",
+  agentSettings: "Agent-Einstellungen",
+  agentNewChat: "Neue Sitzung",
+  agentClear: "Chat leeren",
+  agentMode: "Integration",
+  agentModeOc: "opencode (lokale CLI)",
+  agentModeApi: "Direkte API (OpenAI-kompatibel)",
+  agentOcUrl: "opencode-Server-URL",
+  agentOcUrlPh: "Leer = lokale opencode-CLI automatisch starten (kein Schlüssel nötig)",
+  agentOcPassword: "Server-Passwort (optional)",
+  agentOcPasswordPh: "Passwort, das ein v2-Server beim Start ausgibt",
+  agentOcPasswordHint:
+    "Normalerweise leer lassen: Von Folio gestartete Server authentifizieren sich automatisch.",
+  agentApiBase: "API-Basis-URL",
+  agentApiBasePh: "https://api.openai.com/v1",
+  agentApiKey: "API-Schlüssel",
+  agentModel: "Modell",
+  agentModelPh: "z. B. gpt-4o, deepseek-chat",
+  agentMcp: "MCP-Endpunkt",
+  agentMcpHint: "Externe MCP-Clients können sich hier verbinden, um diesen Ordner zu lesen/schreiben",
+  agentCopy: "Kopieren",
+  agentCopied: "Kopiert",
+  agentSaved: "Einstellungen gespeichert",
+  agentCmdHelp: "Befehle: /help /clear /new /anim /translate /toc /polish",
+  agentUnknownCmd: "Unbekannter Befehl: {c}",
+  agentCleared: "Chat geleert",
+  agentNoDeck: "Zuerst eine Präsentation öffnen",
+  agentSend: "Senden",
+  agentErr: "Fehler",
+  qAnim: "Seite animieren",
+  qTranslate: "Seite übersetzen",
+  qToc: "Inhalt verbessern",
+  qPolish: "Text verfeinern",
+  qAnimPrompt:
+    "Entwerfen Sie ansprechende Eingangsanimationen und Interaktionen für die aktuelle Seite ({title}). Bearbeiten Sie das HTML direkt mit CSS-@keyframes oder der Web Animations API; halten Sie es eigenständig.",
+  qTranslatePrompt:
+    "Übersetzen Sie den Text der aktuellen Seite nach {target}, wobei Layout und Tags erhalten bleiben.",
+  qTocPrompt:
+    "Überprüfen und verbessern Sie das Inhaltsverzeichnis der Präsentation: sinnvolle Gruppierung, prägnante Titel, klare Hierarchie. Passen Sie bei Bedarf sections/pages in deck.json an.",
+  qPolishPrompt:
+    "Verfeinern Sie den Text der aktuellen Seite, damit er professioneller, prägnanter und überzeugender wirkt, ohne Layout oder Stile zu ändern.",
+  selPolish: "Verfeinern",
+  selRewrite: "Umschreiben",
+  selTranslate: "Übersetzen",
+  selPolishPrompt:
+    "Verfeinern Sie den ausgewählten Text, damit er professioneller, prägnanter und natürlicher wirkt, in derselben Sprache. Geben Sie nur den Ersatztext aus, ohne Kommentare oder Markierungen:\n\n",
+  selRewritePrompt:
+    "Schreiben Sie den ausgewählten Text mit gleicher Bedeutung, aber klarerer, stärkerer Formulierung um. Geben Sie nur den Ersatztext aus, ohne Kommentare oder Markierungen:\n\n",
+  selTranslatePrompt:
+    "Übersetzen Sie den ausgewählten Text nach {target}. Geben Sie nur den Ersatztext aus, ohne Kommentare oder Markierungen:\n\n",
+
+  // notizen-schublade
+  notesTitle: "Sprechernotizen",
+  notesEmpty: "Keine Notizen auf dieser Seite",
+
+  // sprache
+  langZh: "中文",
+  langEn: "English",
+  langFr: "Français",
+  langDe: "Deutsch",
+  langEs: "Español",
+
+  // updates
+  checkUpdates: "Nach Updates suchen",
+  updateNone: "Sie verwenden die neueste Version.",
+  updateFound: "Folio {v} ist verfügbar — wird heruntergeladen…",
+  updateDownloading: "Update wird heruntergeladen…",
+  updateFail: "Update fehlgeschlagen: {e}",
+};

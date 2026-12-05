@@ -238,6 +238,9 @@ export const en: Dict = {
   // language
   langZh: "中文",
   langEn: "English",
+  langFr: "Français",
+  langDe: "Deutsch",
+  langEs: "Español",
 
   // updates
   checkUpdates: "Check for updates",

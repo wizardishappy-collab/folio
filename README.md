@@ -264,7 +264,7 @@ cargo clippy --all-targets
 
 - macOS build (signed and notarized)
 - Presenter view on a second display
-- More UI languages
+- More UI languages (ja, ko, pt, it, …)
 - Slide templates and a starter gallery
 
 ## Contributing

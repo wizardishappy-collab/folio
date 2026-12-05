@@ -45,7 +45,7 @@ export interface RunOpts {
   /** Prior chat turns (direct-API conversation history). */
   history: AgentMsg[];
   userText: string;
-  lang: "zh" | "en";
+  lang: string;
   currentPageIndex: number;
   signal: AbortSignal;
   onStatus(text: string): void;
@@ -103,7 +103,7 @@ async function currentPageHtml(
 
 function systemPrompt(
   deck: Deck,
-  lang: "zh" | "en",
+  lang: string,
   index: number,
   html: string,
   page: PageEntry | null,
@@ -146,11 +146,11 @@ function systemPrompt(
   return `${rules}\n\n${ctx}`;
 }
 
-function resolveTitle(deck: Deck, lang: "zh" | "en"): string {
+function resolveTitle(deck: Deck, lang: string): string {
   const t = deck.manifest.title;
   if (typeof t === "string") return t;
-  const primary = lang === "en" ? t.en : t.zh;
-  const secondary = lang === "en" ? t.zh : t.en;
+  const primary = lang === "zh" ? t.zh : t.en;
+  const secondary = lang === "zh" ? t.en : t.zh;
   return primary.trim() || secondary.trim() || "(untitled)";
 }
 
@@ -208,7 +208,7 @@ function ocError(
   action: string,
   status: number,
   body: string,
-  lang: "zh" | "en",
+  lang: string,
 ): string {
   const raw = `${status}${body ? ` ${body}` : ""}`;
   const zh = lang === "zh";
@@ -254,7 +254,7 @@ async function ocHttp(
 async function ocCreateSession(
   base: string,
   deckRoot: string,
-  lang: "zh" | "en",
+  lang: string,
 ): Promise<string> {
   const resp = await ocHttp(base, "POST", "/api/session", {
     location: { directory: toFsPath(deckRoot) },
@@ -286,7 +286,7 @@ async function ocPrompt(
   base: string,
   sid: string,
   text: string,
-  lang: "zh" | "en",
+  lang: string,
 ): Promise<void> {
   const cached = promptShape.get(base) ?? "new";
   const shapes: ("new" | "legacy")[] =
@@ -910,7 +910,7 @@ export interface TransformOpts {
   root: string;
   instruction: string;
   text: string;
-  lang: "zh" | "en";
+  lang: string;
   signal: AbortSignal;
 }
 

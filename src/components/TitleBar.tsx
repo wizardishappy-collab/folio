@@ -287,26 +287,29 @@ export default function TitleBar(p: TitleBarProps) {
               </button>
               <div className="menu__sep" />
               <div className="menu__label">{t("language")}</div>
-              <button
-                className={`menu__item${lang === "zh" ? " is-on" : ""}`}
-                onClick={() => {
-                  setLang("zh");
-                  setMenu(null);
-                }}
-              >
-                <span className="menu__check">{lang === "zh" ? "✓" : ""}</span>
-                {t("langZh")}
-              </button>
-              <button
-                className={`menu__item${lang === "en" ? " is-on" : ""}`}
-                onClick={() => {
-                  setLang("en");
-                  setMenu(null);
-                }}
-              >
-                <span className="menu__check">{lang === "en" ? "✓" : ""}</span>
-                {t("langEn")}
-              </button>
+              {(
+                [
+                  ["zh", "langZh"],
+                  ["en", "langEn"],
+                  ["fr", "langFr"],
+                  ["de", "langDe"],
+                  ["es", "langEs"],
+                ] as const
+              ).map(([code, label]) => (
+                <button
+                  key={code}
+                  className={`menu__item${lang === code ? " is-on" : ""}`}
+                  onClick={() => {
+                    setLang(code);
+                    setMenu(null);
+                  }}
+                >
+                  <span className="menu__check">
+                    {lang === code ? "✓" : ""}
+                  </span>
+                  {t(label)}
+                </button>
+              ))}
               <button
                 className="menu__item"
                 onClick={() => {

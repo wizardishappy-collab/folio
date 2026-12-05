@@ -230,9 +230,12 @@ export const zh = {
   notesTitle: "演讲者备注",
   notesEmpty: "本页暂无备注",
 
-  // 备注指示
+  // 语言
   langZh: "中文",
   langEn: "English",
+  langFr: "Français",
+  langDe: "Deutsch",
+  langEs: "Español",
 
   // 更新
   checkUpdates: "检查更新",

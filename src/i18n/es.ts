@@ -1,0 +1,251 @@
+import type { Dict } from "./zh";
+
+export const es: Dict = {
+  // común
+  ok: "Aceptar",
+  cancel: "Cancelar",
+  close: "Cerrar",
+  save: "Guardar",
+  more: "Más",
+  unnamedDeck: "Presentación sin título",
+  unnamedPage: "Página sin título",
+
+  // barra de título
+  modeFlip: "Diapositiva",
+  modeContinuous: "Desplazar",
+  modeGrid: "Cuadrícula",
+  sidebarTip: "Índice (B)",
+  editorTip: "Editor (E)",
+  themeLight: "Claro",
+  themeDark: "Oscuro",
+  presentTip: "Presentar (F)",
+  helpTip: "Ayuda (?)",
+  minimize: "Minimizar",
+  maximize: "Maximizar",
+  restore: "Restaurar",
+  closeWin: "Cerrar ventana",
+  renameHint: "Doble clic para renombrar",
+  projectSwitch: "Cambiar de presentación",
+  openFolder: "Abrir carpeta…",
+  revealInExplorer: "Mostrar en el explorador",
+  recentProjects: "Recientes",
+  noRecents: "Sin presentaciones recientes",
+  pageNumbers: "Números de página",
+  exportPdf: "Exportar PDF",
+  exportZip: "Exportar ZIP",
+  language: "Idioma",
+  speakerNotes: "Notas del presentador",
+  settingsMenu: "Ajustes",
+
+  // índice
+  toc: "Índice",
+  newPageAfter: "Nueva página después de esta",
+  emptyDeck: "Presentación vacía",
+  emptyDeckHint: "Suelta archivos HTML o una carpeta para empezar",
+  pagesCount: "{n} páginas",
+  ungrouped: "Sin agrupar",
+  editTitle: "Renombrar",
+  newAfterHere: "Nueva página después",
+  reveal: "Mostrar archivo",
+  openExternal: "Abrir en el navegador",
+  deletePage: "Eliminar página",
+  notesLabel: "Tiene notas",
+
+  // barra de estado
+  noDeck: "Sin presentación abierta",
+  liveSync: "Conectado · servidor local activo",
+  unsaved: "Sin guardar",
+  savedAt: "Guardado · {t}",
+  pageNo: "{a} / {b}",
+  pageN: "Página {n}",
+  watchTip: "Vigilando archivos…",
+
+  // estado vacío
+  emptyTitle: "Suelta aquí una carpeta de presentación",
+  emptyDesc:
+    "Cada archivo HTML de la carpeta se convierte en una diapositiva; deck.json es opcional y guarda la estructura y el orden.",
+  openFolderBtn: "Abrir carpeta",
+  newDeck: "Nueva presentación",
+  viewExample: "Ver ejemplo",
+  recentLabel: "Recientes",
+
+  // diálogos
+  renameDeckTitle: "Renombrar presentación",
+  renameLabel: "Título",
+  newPageTitle: "Nueva página",
+  newPageLabel: "Título de la página",
+  newPagePh: "p. ej. Resumen del mercado",
+  pickFolderTitle: "Elegir carpeta de presentación",
+  newDeckTitle: "Elegir carpeta para la nueva presentación",
+  deleteTitle: "Eliminar página",
+  deleteMsg: "¿Eliminar «{t}»? El archivo se mueve a la papelera.",
+  deleteOk: "Eliminar",
+  importedToast: "{n} páginas importadas",
+  importedNone: "Sin páginas nuevas",
+  renamedToast: "Renombrado",
+  titleUpdated: "Título actualizado",
+  deletedToast: "Eliminado",
+  createdToast: "{f} creado",
+  replacedToast: "Página actual reemplazada",
+  serverFail: "Error del servidor local: {e}",
+  dropNeedFolder: "Suelta una carpeta que contenga archivos HTML",
+  exportFail: "Error al exportar: {e}",
+  zipExported: "ZIP exportado",
+
+  // indicaciones de soltar
+  dropOpen: "Suelta para abrir la presentación",
+  dropImport: "Suelta para importar a la presentación",
+  dropInto: "Suelta para importar aquí",
+  dropSub: "Carpeta / varios = importar · un HTML = añadir o reemplazar",
+
+  // subsecciones
+  newSubsection: "Nueva subsección",
+  newSectionPh: "p. ej. Antecedentes",
+  sectionCreated: "Subsección creada",
+
+  // elección para un solo HTML
+  dropSingleTitle: "Importar página",
+  dropSingleMsg: "«{t}» es una sola página HTML. ¿Qué hacer?",
+  optAppend: "Añadir al final",
+  optReplace: "Reemplazar la página actual",
+  optCancel: "Cancelar",
+  dropDeckTitle: "Abrir o importar",
+  dropDeckMsg:
+    "Esta carpeta contiene deck.json. ¿Abrirla como nueva presentación o importarla a la actual?",
+  optOpenNew: "Abrir como nueva presentación",
+  optImportInto: "Importar a la presentación actual",
+
+  // ayuda
+  helpTitle: "Atajos",
+  helpNav: "Navegación",
+  helpView: "Vista",
+  helpEdit: "Edición",
+  helpTools: "Herramientas",
+  navNext: "Página siguiente",
+  navPrev: "Página anterior",
+  navFirstLast: "Primera / última página",
+  navScroll: "Desplazarse en la página / cambiar de diapositiva",
+  viewFlip: "Modo diapositiva",
+  viewCont: "Modo desplazamiento",
+  viewGrid: "Vista de cuadrícula",
+  viewPresent: "Modo presentación",
+  viewSidebar: "Mostrar/ocultar índice",
+  viewEditor: "Mostrar/ocultar editor",
+  editSave: "Guardar archivo",
+  editOpen: "Abrir carpeta",
+  editDbl: "Doble clic en el título para renombrar",
+  editDrop: "Suelta un HTML para reemplazar la página actual",
+  keyNumbers: "Números de página (N)",
+  keyPalette: "Paleta de comandos (Ctrl+K)",
+  keyNotes: "Notas del presentador (Mayús+N)",
+  keyLaser: "Puntero láser (L)",
+  keyZoom: "Zoom de zona (Z)",
+  keyImport: "Suelta archivos/carpetas para importar",
+  keyPdf: "Exportar PDF desde el menú",
+  otherHelp: "Esta ayuda (?)",
+  otherEsc: "Salir de la presentación / cerrar ventana (Esc)",
+
+  // barra de presentación
+  prevPage: "Página anterior",
+  nextPage: "Página siguiente",
+  exitPresent: "Salir de la presentación",
+  notesBtn: "Notas",
+  laserBtn: "Láser",
+  zoomBtn: "Zoom",
+
+  // editor
+  editorTitle: "Código",
+  closeEditor: "Cerrar editor",
+  unsavedDot: "Sin guardar",
+  staleMsg: "El archivo cambió en el disco — quizá se editó en otro lugar",
+  loadDisk: "Recargar",
+  notesPlaceholder: "Escribe tus apuntes…",
+  notesHint: "Pulsa Mayús+N durante la presentación",
+
+  // cuadrícula
+  gridSub: "{n} páginas · clic para cambiar",
+  gridEmpty1: "Aún no hay páginas",
+  gridEmpty2: "Crea una en el índice o suelta archivos HTML",
+
+  // paleta
+  palettePlaceholder: "Buscar páginas o escribir un comando…",
+  paletteNoResults: "Sin coincidencias",
+  groupPages: "Páginas",
+  groupCommands: "Comandos",
+
+  // agente
+  agent: "Agente",
+  agentTip: "Agente (A)",
+  agentPlaceholder: "Escribe al agente, o pulsa / para comandos…",
+  agentEmpty1: "Deja que el agente edite esta presentación directamente",
+  agentEmpty2: "Empieza con una acción rápida arriba o escribe /help",
+  agentThinking: "Ejecutando",
+  agentStop: "Detener",
+  agentSettings: "Ajustes del agente",
+  agentNewChat: "Nueva sesión",
+  agentClear: "Limpiar chat",
+  agentMode: "Integración",
+  agentModeOc: "opencode (CLI local)",
+  agentModeApi: "API directa (compatible con OpenAI)",
+  agentOcUrl: "URL del servidor opencode",
+  agentOcUrlPh: "Vacío = iniciar automáticamente el CLI local de opencode (sin clave)",
+  agentOcPassword: "Contraseña del servidor (opcional)",
+  agentOcPasswordPh: "contraseña que imprime un servidor v2 al iniciar",
+  agentOcPasswordHint:
+    "Normalmente déjalo vacío: los servidores iniciados por Folio se autentican automáticamente.",
+  agentApiBase: "URL base de la API",
+  agentApiBasePh: "https://api.openai.com/v1",
+  agentApiKey: "Clave de API",
+  agentModel: "Modelo",
+  agentModelPh: "p. ej. gpt-4o, deepseek-chat",
+  agentMcp: "Endpoint MCP",
+  agentMcpHint: "Los clientes MCP externos pueden conectarse aquí para leer/escribir esta carpeta",
+  agentCopy: "Copiar",
+  agentCopied: "Copiado",
+  agentSaved: "Ajustes guardados",
+  agentCmdHelp: "Comandos: /help /clear /new /anim /translate /toc /polish",
+  agentUnknownCmd: "Comando desconocido: {c}",
+  agentCleared: "Chat limpiado",
+  agentNoDeck: "Abre primero una presentación",
+  agentSend: "Enviar",
+  agentErr: "Error",
+  qAnim: "Animar página",
+  qTranslate: "Traducir página",
+  qToc: "Mejorar índice",
+  qPolish: "Pulir texto",
+  qAnimPrompt:
+    "Diseña animaciones de entrada e interacciones pulidas para la página actual ({title}). Edita el HTML directamente con @keyframes de CSS o la Web Animations API; mantenlo autocontenido.",
+  qTranslatePrompt:
+    "Traduce el texto de la página actual a {target}, conservando la estructura y las etiquetas.",
+  qTocPrompt:
+    "Revisa y mejora el índice de la presentación: agrupación sensata, títulos concisos, jerarquía clara. Ajusta secciones/páginas de deck.json según sea necesario.",
+  qPolishPrompt:
+    "Pule el texto de la página actual para que sea más profesional, conciso y persuasivo, sin cambiar el diseño ni los estilos.",
+  selPolish: "Pulir",
+  selRewrite: "Reescribir",
+  selTranslate: "Traducir",
+  selPolishPrompt:
+    "Pule el texto seleccionado para que sea más profesional, conciso y natural, en el mismo idioma. Devuelve solo el texto de reemplazo, sin comentarios ni marcas:\n\n",
+  selRewritePrompt:
+    "Reescribe el texto seleccionado con el mismo significado pero con una redacción más clara y contundente. Devuelve solo el texto de reemplazo, sin comentarios ni marcas:\n\n",
+  selTranslatePrompt:
+    "Traduce el texto seleccionado a {target}. Devuelve solo el texto de reemplazo, sin comentarios ni marcas:\n\n",
+
+  // panel de notas
+  notesTitle: "Notas del presentador",
+  notesEmpty: "Sin notas en esta página",
+
+  // idioma
+  langZh: "中文",
+  langEn: "English",
+  langFr: "Français",
+  langDe: "Deutsch",
+  langEs: "Español",
+
+  // actualizaciones
+  checkUpdates: "Buscar actualizaciones",
+  updateNone: "Ya usas la última versión.",
+  updateFound: "Folio {v} está disponible — descargando…",
+  updateDownloading: "Descargando la actualización…",
+  updateFail: "Error al actualizar: {e}",
+};
