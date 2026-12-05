@@ -43,8 +43,8 @@ export const printViewUrl = () => invoke<string>("print_view_url");
 
 export const exportZip = (dest: string) => invoke<number>("export_zip", { dest });
 
-export const findExampleDeck = () =>
-  invoke<string | null>("find_example_deck");
+export const findExampleDeck = (lang: string) =>
+  invoke<string | null>("find_example_deck", { lang });
 
 export const openPath = (path: string) =>
   import("@tauri-apps/plugin-opener").then((m) => m.openPath(path));

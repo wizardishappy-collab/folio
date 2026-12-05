@@ -9,7 +9,7 @@ Point Folio at a folder of HTML files and present it like a deck — speaker not
 
 [![GitHub stars](https://img.shields.io/github/stars/wizardishappy-collab/folio?style=flat-square&color=7c93ff)](https://github.com/wizardishappy-collab/folio/stargazers)
 [![Release](https://img.shields.io/github/v/release/wizardishappy-collab/folio?style=flat-square&color=7c93ff)](https://github.com/wizardishappy-collab/folio/releases)
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6?style=flat-square)](#download)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-0078D6?style=flat-square)](#download)
 [![Tauri](https://img.shields.io/badge/built%20with-Tauri%202-24C8DB?style=flat-square)](https://tauri.app)
 [![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square)](https://react.dev)
 [![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
@@ -143,14 +143,28 @@ The endpoint URL is shown in **Agent settings → MCP endpoint**.
 
 Grab the latest build from **[Releases](https://github.com/wizardishappy-collab/folio/releases/latest)**:
 
-- `Folio-*-portable.zip` — unzip anywhere and run `Folio.exe`.
-- `Folio_*_x64-setup.exe` — Windows installer.
+**Windows 10/11** (WebView2 is already present on most systems)
 
-Requires **Windows 10/11** with the WebView2 runtime (already present on most systems).
+- `Folio-*-portable.zip` — unzip anywhere and run `Folio.exe`.
+- `Folio_*_x64-setup.exe` — installer with a Start-menu shortcut.
+
+**Linux** (x86_64)
+
+- `Folio_*_amd64.AppImage` — portable: `chmod +x Folio_*.AppImage && ./Folio_*.AppImage`.
+- `folio_*_amd64.deb` — Debian/Ubuntu: `sudo apt install ./folio_*.deb`.
+
+Linux builds need WebKitGTK 4.1 (the `.deb` installs it automatically; for the AppImage install `libwebkit2gtk-4.1-0` if your desktop does not already ship it). On NVIDIA systems Folio automatically falls back to WebKit's shared-memory renderer to avoid a blank window.
 
 ### From source
 
 Prerequisites: **Node.js 20+**, **Rust**, and the [Tauri 2 prerequisites](https://tauri.app/start/prerequisites/) for your OS.
+
+On Debian/Ubuntu the system packages are:
+
+```bash
+sudo apt install libwebkit2gtk-4.1-dev build-essential curl wget file \
+  librsvg2-dev patchelf libgtk-3-dev
+```
 
 ```bash
 git clone https://github.com/wizardishappy-collab/folio.git
@@ -162,8 +176,11 @@ npm run tauri dev
 Build a release:
 
 ```bash
-npm run tauri build
+npm run tauri build                 # native bundles for your OS
+npm run tauri build -- --bundles deb,appimage   # Linux
 ```
+
+Packaged builds are produced by GitHub Actions (`.github/workflows/build.yml`) on Ubuntu 22.04 and Windows.
 
 ### Try the demo
 
@@ -241,7 +258,7 @@ cargo clippy --all-targets
 
 ## Roadmap
 
-- macOS and Linux builds
+- macOS build (signed and notarized)
 - Presenter view on a second display
 - More UI languages
 - Slide templates and a starter gallery

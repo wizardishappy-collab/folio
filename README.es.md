@@ -9,7 +9,7 @@ Apunta Folio a una carpeta de archivos HTML y preséntala como una baraja — no
 
 [![GitHub stars](https://img.shields.io/github/stars/wizardishappy-collab/folio?style=flat-square&color=7c93ff)](https://github.com/wizardishappy-collab/folio/stargazers)
 [![Release](https://img.shields.io/github/v/release/wizardishappy-collab/folio?style=flat-square&color=7c93ff)](https://github.com/wizardishappy-collab/folio/releases)
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6?style=flat-square)](#descarga)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-0078D6?style=flat-square)](#descarga)
 [![Tauri](https://img.shields.io/badge/built%20with-Tauri%202-24C8DB?style=flat-square)](https://tauri.app)
 [![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
 
@@ -133,6 +133,13 @@ Obtén la última versión en **[Releases](https://github.com/wizardishappy-coll
 - `Folio_*_x64-setup.exe` — instalador de Windows.
 
 Requiere **Windows 10/11** con WebView2 (incluido en la mayoría de sistemas).
+
+**Linux** (x86_64)
+
+- `Folio_*_amd64.AppImage` — portable: `chmod +x Folio_*.AppImage && ./Folio_*.AppImage`.
+- `folio_*_amd64.deb` — Debian/Ubuntu: `sudo apt install ./folio_*.deb`.
+
+Las builds de Linux usan WebKitGTK 4.1 (el `.deb` lo instala; para el AppImage necesitas `libwebkit2gtk-4.1-0`, que ya viene en la mayoría de escritorios). En sistemas NVIDIA, Folio cambia automáticamente al renderizador de memoria compartida para evitar una ventana en blanco.
 
 ### Desde el código
 

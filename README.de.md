@@ -9,7 +9,7 @@ Richte Folio auf einen Ordner mit HTML-Dateien und präsentiere ihn als Deck —
 
 [![GitHub stars](https://img.shields.io/github/stars/wizardishappy-collab/folio?style=flat-square&color=7c93ff)](https://github.com/wizardishappy-collab/folio/stargazers)
 [![Release](https://img.shields.io/github/v/release/wizardishappy-collab/folio?style=flat-square&color=7c93ff)](https://github.com/wizardishappy-collab/folio/releases)
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6?style=flat-square)](#download)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-0078D6?style=flat-square)](#download)
 [![Tauri](https://img.shields.io/badge/built%20with-Tauri%202-24C8DB?style=flat-square)](https://tauri.app)
 [![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
 
@@ -133,6 +133,13 @@ Hol dir die neueste Version aus den **[Releases](https://github.com/wizardishapp
 - `Folio_*_x64-setup.exe` — Windows-Installer.
 
 Benötigt **Windows 10/11** mit WebView2 (meist vorinstalliert).
+
+**Linux** (x86_64)
+
+- `Folio_*_amd64.AppImage` — portabel: `chmod +x Folio_*.AppImage && ./Folio_*.AppImage`.
+- `folio_*_amd64.deb` — Debian/Ubuntu: `sudo apt install ./folio_*.deb`.
+
+Linux-Builds nutzen WebKitGTK 4.1 (das `.deb` installiert es; für das AppImage wird `libwebkit2gtk-4.1-0` benötigt, das die meisten Desktops bereits mitbringen). Auf NVIDIA-Systemen wechselt Folio automatisch zum Shared-Memory-Renderer, damit kein leeres Fenster erscheint.
 
 ### Aus dem Quellcode
 

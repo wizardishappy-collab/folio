@@ -9,7 +9,7 @@
 
 [![GitHub stars](https://img.shields.io/github/stars/wizardishappy-collab/folio?style=flat-square&color=7c93ff)](https://github.com/wizardishappy-collab/folio/stargazers)
 [![Release](https://img.shields.io/github/v/release/wizardishappy-collab/folio?style=flat-square&color=7c93ff)](https://github.com/wizardishappy-collab/folio/releases)
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6?style=flat-square)](#下载)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-0078D6?style=flat-square)](#下载)
 [![Tauri](https://img.shields.io/badge/built%20with-Tauri%202-24C8DB?style=flat-square)](https://tauri.app)
 [![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square)](https://react.dev)
 [![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
@@ -143,14 +143,28 @@ Folio 会把当前打开的文稿暴露成一个 **Model Context Protocol** 端�
 
 从 **[Releases](https://github.com/wizardishappy-collab/folio/releases/latest)** 获取最新版本：
 
-- `Folio-*-portable.zip` —— 解压到任意位置，双击 `Folio.exe`。
-- `Folio_*_x64-setup.exe` —— Windows 安装包。
+**Windows 10/11**（大多数系统已自带 WebView2）
 
-需要 **Windows 10/11** 和 WebView2 运行时（大多数系统已自带）。
+- `Folio-*-portable.zip` —— 解压到任意位置，双击 `Folio.exe`。
+- `Folio_*_x64-setup.exe` —— 带开始菜单快捷方式的安装包。
+
+**Linux**（x86_64）
+
+- `Folio_*_amd64.AppImage` —— 免安装：`chmod +x Folio_*.AppImage && ./Folio_*.AppImage`。
+- `folio_*_amd64.deb` —— Debian/Ubuntu：`sudo apt install ./folio_*.deb`。
+
+Linux 版依赖 WebKitGTK 4.1（`.deb` 会自动安装；AppImage 需要系统已有 `libwebkit2gtk-4.1-0`，大多数桌面环境已自带）。在 NVIDIA 显卡上，Folio 会自动切到 WebKit 的共享内存渲染器，避免出现空白窗口。
 
 ### 从源码运行
 
 需要 **Node.js 20+**、**Rust**，以及对应系统的 [Tauri 2 环境](https://tauri.app/start/prerequisites/)。
+
+Debian/Ubuntu 需要先安装：
+
+```bash
+sudo apt install libwebkit2gtk-4.1-dev build-essential curl wget file \
+  librsvg2-dev patchelf libgtk-3-dev
+```
 
 ```bash
 git clone https://github.com/wizardishappy-collab/folio.git
@@ -162,8 +176,11 @@ npm run tauri dev
 构建发布版：
 
 ```bash
-npm run tauri build
+npm run tauri build                            # 当前系统的安装包
+npm run tauri build -- --bundles deb,appimage  # Linux
 ```
+
+安装包由 GitHub Actions（`.github/workflows/build.yml`）在 Ubuntu 22.04 和 Windows 上自动构建。
 
 ### 试试示例文稿
 
@@ -241,7 +258,7 @@ cargo clippy --all-targets
 
 ## 路线图
 
-- macOS / Linux 构建
+- macOS 构建（含签名与公证）
 - 第二块屏幕的演讲者视图
 - 更多界面语言
 - 幻灯片模板与起始模板库

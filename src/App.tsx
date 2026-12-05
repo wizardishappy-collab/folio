@@ -202,12 +202,12 @@ export default function App() {
         showToast(t("serverFail", { e: String(e) }), "bad");
       }
       try {
-        setExample(await api.findExampleDeck());
+        setExample(await api.findExampleDeck(lang));
       } catch {
         setExample(null);
       }
     })();
-  }, [showToast, t]);
+  }, [showToast, t, lang]);
 
   const pushRecent = useCallback((path: string, title: string) => {
     setRecents((old) => {

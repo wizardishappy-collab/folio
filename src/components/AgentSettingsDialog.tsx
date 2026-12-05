@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../i18n";
 import type { AgentSettings } from "../lib/agentSettings";
+import { copyText } from "../lib/clipboard";
 
 export interface AgentSettingsDialogProps {
   settings: AgentSettings;
@@ -25,12 +26,9 @@ export default function AgentSettingsDialog(p: AgentSettingsDialogProps) {
 
   const copyMcp = async () => {
     if (!p.mcpUrl) return;
-    try {
-      await navigator.clipboard.writeText(p.mcpUrl);
+    if (await copyText(p.mcpUrl)) {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1600);
-    } catch {
-      /* ignore */
     }
   };
 

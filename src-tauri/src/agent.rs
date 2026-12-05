@@ -186,9 +186,36 @@ fn resolve_opencode() -> std::path::PathBuf {
     let mut candidates: Vec<PathBuf> = Vec::new();
     if let Some(h) = &home {
         #[cfg(target_os = "windows")]
-        candidates.push(h.join(".opencode").join("bin").join("opencode.exe"));
+        {
+            candidates.push(h.join(".opencode").join("bin").join("opencode.exe"));
+            // npm / bun global installs ship a .cmd shim on Windows.
+            candidates.push(
+                h.join("AppData")
+                    .join("Roaming")
+                    .join("npm")
+                    .join("opencode.cmd"),
+            );
+        }
         #[cfg(not(target_os = "windows"))]
-        candidates.push(h.join(".opencode").join("bin").join("opencode"));
+        {
+            candidates.push(h.join(".opencode").join("bin").join("opencode"));
+            // A GUI-launched app inherits a minimal PATH on Linux and macOS,
+            // so also look in the usual user-level install locations.
+            for dir in [
+                ".local/bin",
+                ".bun/bin",
+                ".npm-global/bin",
+                ".cargo/bin",
+                ".volta/bin",
+                "bin",
+            ] {
+                candidates.push(h.join(dir).join("opencode"));
+            }
+        }
+    }
+    #[cfg(not(target_os = "windows"))]
+    for dir in ["/usr/local/bin", "/usr/bin", "/snap/bin", "/opt/homebrew/bin"] {
+        candidates.push(PathBuf::from(dir).join("opencode"));
     }
     candidates.push(PathBuf::from("opencode"));
 

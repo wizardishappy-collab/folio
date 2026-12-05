@@ -9,7 +9,7 @@ HTML 파일 폴더를 그대로 발표 자료로 재생하세요 — 발표자 �
 
 [![GitHub stars](https://img.shields.io/github/stars/wizardishappy-collab/folio?style=flat-square&color=7c93ff)](https://github.com/wizardishappy-collab/folio/stargazers)
 [![Release](https://img.shields.io/github/v/release/wizardishappy-collab/folio?style=flat-square&color=7c93ff)](https://github.com/wizardishappy-collab/folio/releases)
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6?style=flat-square)](#다운로드)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-0078D6?style=flat-square)](#다운로드)
 [![Tauri](https://img.shields.io/badge/built%20with-Tauri%202-24C8DB?style=flat-square)](https://tauri.app)
 [![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
 
@@ -132,7 +132,14 @@ HTML 파일 폴더를 그대로 발표 자료로 재생하세요 — 발표자 �
 - `Folio-*-portable.zip` — 아무 곳에나 풀고 `Folio.exe` 실행.
 - `Folio_*_x64-setup.exe` — Windows 설치 프로그램.
 
-**Windows 10/11**과 WebView2 런타임이 필요합니다(대부분 기본 포함).
+**Windows 10/11** (WebView2는 대부분 기본 포함).
+
+**Linux** (x86_64)
+
+- `Folio_*_amd64.AppImage` — `chmod +x` 후 바로 실행.
+- `folio_*_amd64.deb` — `sudo apt install ./folio_*.deb`.
+
+Linux 버전은 WebKitGTK 4.1을 사용합니다(`.deb`는 자동 설치, AppImage는 시스템에 `libwebkit2gtk-4.1-0`이 필요하며 대부분의 데스크톱에 포함되어 있습니다). NVIDIA 환경에서는 빈 창을 피하기 위해 자동으로 공유 메모리 렌더러로 전환합니다.
 
 ### 소스에서 실행
 

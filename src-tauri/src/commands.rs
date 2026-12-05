@@ -139,9 +139,31 @@ pub fn reload_deck(state: State<'_, AppState>) -> Result<Deck, String> {
     })
 }
 
-/// Locate the bundled example deck when running from the repo.
+/// Locate a bundled demo deck: first the app's resource directory (installer
+/// builds), then the repo / portable-zip layout around the executable.
 #[tauri::command]
-pub fn find_example_deck() -> Option<String> {
+pub fn find_example_deck(app: AppHandle, lang: String) -> Option<String> {
+    use tauri::Manager;
+
+    // English UI opens the English showcase first; Chinese opens the
+    // original Chinese walkthrough.
+    let names: [&str; 2] = if lang == "zh" {
+        ["example-deck", "showcase"]
+    } else {
+        ["showcase", "example-deck"]
+    };
+
+    let is_deck = |dir: &Path| dir.join(deck::MANIFEST_FILE).is_file();
+
+    if let Ok(resources) = app.path().resource_dir() {
+        for name in names {
+            let cand = resources.join(name);
+            if is_deck(&cand) {
+                return Some(cand.to_string_lossy().replace('\\', "/"));
+            }
+        }
+    }
+
     let mut roots: Vec<PathBuf> = Vec::new();
     if let Ok(cwd) = std::env::current_dir() {
         roots.push(cwd);
@@ -156,9 +178,11 @@ pub fn find_example_deck() -> Option<String> {
         let mut dir: Option<PathBuf> = Some(start);
         for _ in 0..7 {
             let Some(d) = dir else { break };
-            let cand = d.join("example-deck");
-            if cand.is_dir() && cand.join(deck::MANIFEST_FILE).is_file() {
-                return Some(cand.to_string_lossy().replace('\\', "/"));
+            for name in names {
+                let cand = d.join(name);
+                if is_deck(&cand) {
+                    return Some(cand.to_string_lossy().replace('\\', "/"));
+                }
             }
             dir = d.parent().map(|p| p.to_path_buf());
         }
